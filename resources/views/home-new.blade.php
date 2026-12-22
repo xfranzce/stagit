@@ -133,46 +133,89 @@
 </section>
 @endif
 
-{{-- Why Stagit --}}
-<section class="bg-white py-16" aria-labelledby="w-h">
-    <div class="mx-auto max-w-[1170px] px-4">
-        <div class="mx-auto max-w-2xl text-center">
-            <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-blue-dark">Why Stagit</p>
-            <h2 id="w-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight">The first and only dedicated stag company in Ireland</h2>
-            <p class="mt-4 text-ink-soft">Since our launch in 2008 we’ve sent over 10,000 happy customers to unforgettable stag parties in Ireland, the UK and Europe.</p>
+{{-- Why Stagit: dark photo band, big gold counters on the left, glass cards on the right --}}
+<section class="relative isolate overflow-hidden bg-brand-navy-dark py-20 text-white lg:py-28" aria-labelledby="w-h" data-reveal="up">
+    @if($stemPath('kilkenny'))<x-picture :path="$stemPath('kilkenny')" alt="" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-40"/>@endif
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_85%_10%,rgba(255,210,3,.18),transparent_60%),radial-gradient(50%_50%_at_0%_100%,rgba(32,162,238,.25),transparent_60%),linear-gradient(180deg,rgba(18,28,41,.88),rgba(18,28,41,.96))]" aria-hidden="true"></div>
+    <div class="mx-auto grid max-w-[1170px] items-center gap-14 px-4 lg:grid-cols-[1.05fr_1fr]">
+        <div>
+            <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-brand-gold"><span class="h-px w-8 bg-brand-gold"></span>Why Stagit</p>
+            <h2 id="w-h" class="mt-4 !text-[2.4rem] !font-extrabold !normal-case !leading-[1.08] !tracking-tight !text-white sm:!text-[3.2rem]">The first and only <span class="bg-gradient-to-r from-brand-gold to-[#ffb703] bg-clip-text text-transparent">dedicated stag company</span> in Ireland.</h2>
+            <p class="mt-5 max-w-lg text-lg leading-relaxed text-white/75">Since our launch in 2008 we’ve sent over 10,000 happy customers to unforgettable stag parties in Ireland, the UK and Europe.</p>
+            <dl class="mt-10 grid max-w-xl grid-cols-3 divide-x divide-white/15">
+                <div class="pr-3"><dt class="sr-only">Years</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="16">16</span></dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">years of stag parties</p></div>
+                <div class="px-3"><dt class="sr-only">Customers</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="10000">10,000</span>+</dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">happy customers</p></div>
+                <div class="pl-3"><dt class="sr-only">Each year</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="18900">18,900</span></dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">guests each year</p></div>
+            </dl>
+            <div class="mt-10"><button type="button" class="btn btn-primary !rounded-full !px-8 !py-3" @click="$store.modal.show()">Plan my stag party</button></div>
         </div>
-        <div class="mt-10 grid gap-6 md:grid-cols-3">
-            @foreach($why as [$t, $x, $d])
-                <div class="rounded-2xl bg-brand-mist p-7">
-                    <span class="grid size-12 place-items-center rounded-xl bg-brand-navy text-brand-gold"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $d }}"/></svg></span>
-                    <h3 class="mt-5 !text-[1.15rem] !font-bold !normal-case">{{ $t }}</h3>
-                    <p class="mt-2 text-sm leading-relaxed text-ink-soft">{{ $x }}</p>
+        <div class="space-y-4" data-reveal-stagger>
+            @foreach($why as $i => [$t, $x, $d])
+                <div class="group relative overflow-hidden rounded-2xl border border-white/15 bg-white/[.07] p-6 pl-7 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-brand-gold/60 hover:bg-white/[.12] sm:p-7">
+                    <span class="pointer-events-none absolute -right-2 -top-4 select-none text-[6rem] font-black leading-none text-white/[.06] transition group-hover:text-brand-gold/20" aria-hidden="true">0{{ $i + 1 }}</span>
+                    <div class="relative flex items-start gap-5">
+                        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-gold to-[#ff9f1c] text-brand-navy shadow-lg shadow-brand-gold/20 transition group-hover:rotate-6 group-hover:scale-110"><svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $d }}"/></svg></span>
+                        <div>
+                            <h3 class="!text-[1.2rem] !font-bold !normal-case !text-white">{{ $t }}</h3>
+                            <p class="mt-1.5 text-[15px] leading-relaxed text-white/70">{{ $x }}</p>
+                        </div>
+                    </div>
                 </div>
             @endforeach
         </div>
     </div>
 </section>
 
-{{-- Reviews --}}
+{{-- Reviews: one big spotlight quote that rotates by itself, with the people listed beside it --}}
 @if($testimonials->isNotEmpty())
-<section class="bg-brand-sky-light py-16" aria-labelledby="r-h">
-    <div class="mx-auto max-w-[1170px] px-4">
-        <div class="flex flex-wrap items-end justify-between gap-4">
-            <div>
-                <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-blue-dark">What customers say</p>
-                <h2 id="r-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight">Happy stags, happy groups</h2>
+@php $initials = fn ($n) => collect(preg_split('/\s+/', trim($n)))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode(''); @endphp
+<section class="relative overflow-hidden bg-gradient-to-b from-brand-sky-light via-white to-brand-sky-light py-20 lg:py-28" aria-labelledby="r-h" data-reveal="up">
+    <span class="pointer-events-none absolute -left-6 top-4 select-none font-serif text-[22rem] font-black leading-none text-brand-blue/10" aria-hidden="true">&ldquo;</span>
+    <div class="relative mx-auto max-w-[1170px] px-4" x-data="{ i: 0, n: {{ $testimonials->count() }}, t: null, paused: false,
+            go(k) { this.i = (k + this.n) % this.n; },
+            start() { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; this.t = setInterval(() => { if (!this.paused) this.go(this.i + 1); }, 8000); } }"
+         x-init="start()" @mouseenter="paused = true" @mouseleave="paused = false" @focusin="paused = true" @focusout="paused = false">
+        <div class="max-w-2xl">
+            <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-brand-blue-dark"><span class="h-px w-8 bg-brand-blue-dark"></span>What customers say</p>
+            <h2 id="r-h" class="mt-4 !text-[2.2rem] !font-extrabold !normal-case !leading-[1.1] !tracking-tight sm:!text-[2.8rem]">Happy stags. <span class="text-brand-blue-dark">Happier groups.</span></h2>
+        </div>
+        <div class="mt-10 grid gap-8 lg:grid-cols-[1fr_2fr] lg:items-stretch">
+            <ul class="order-2 flex gap-3 overflow-x-auto pb-2 lg:order-1 lg:flex-col lg:overflow-visible lg:pb-0" role="tablist" aria-label="Customer reviews">
+                @foreach($testimonials as $k => $t)
+                    <li class="shrink-0 lg:shrink">
+                        <button type="button" role="tab" :aria-selected="i === {{ $k }}" @click="go({{ $k }})"
+                                class="flex w-full items-center gap-4 rounded-2xl border p-3 pr-6 text-left transition duration-300"
+                                :class="i === {{ $k }} ? 'border-transparent bg-brand-navy text-white shadow-xl lg:translate-x-3' : 'border-slate-200 bg-white hover:border-brand-blue hover:shadow-md'">
+                            <span class="grid size-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-blue to-brand-purple text-sm font-extrabold text-white ring-2 ring-offset-2 transition" :class="i === {{ $k }} ? 'ring-brand-gold ring-offset-brand-navy' : 'ring-transparent ring-offset-white'">{{ $initials($t->name) }}</span>
+                            <span class="leading-tight"><b class="block text-[15px]">{{ $t->name }}</b>@if($t->location)<span class="text-xs" :class="i === {{ $k }} ? 'text-white/70' : 'text-ink-soft'">{{ $t->location }}</span>@endif</span>
+                        </button>
+                    </li>
+                @endforeach
+            </ul>
+            <div class="relative order-1 overflow-hidden rounded-3xl bg-gradient-to-br from-brand-navy via-brand-navy-soft to-brand-purple-dark p-8 text-white shadow-2xl sm:p-12 lg:order-2">
+                <span class="pointer-events-none absolute -right-8 -top-10 select-none font-serif text-[16rem] font-black leading-none text-brand-gold/15" aria-hidden="true">&rdquo;</span>
+                <div class="relative grid min-h-[17rem]">
+                    @foreach($testimonials as $k => $t)
+                        <figure class="col-start-1 row-start-1 flex flex-col justify-between transition duration-700"
+                                :class="i === {{ $k }} ? 'translate-y-0 opacity-100' : 'pointer-events-none translate-y-4 opacity-0'" :aria-hidden="i !== {{ $k }}">
+                            <blockquote class="text-xl font-medium leading-relaxed sm:text-[1.65rem] sm:leading-[1.45]">&ldquo;{{ $t->quote }}&rdquo;</blockquote>
+                            <figcaption class="mt-8 flex items-center gap-4">
+                                <span class="grid size-14 place-items-center rounded-full bg-brand-gold text-lg font-extrabold text-brand-navy">{{ $initials($t->name) }}</span>
+                                <span><b class="block text-lg">{{ $t->name }}</b>@if($t->location)<span class="text-sm text-white/70">{{ $t->location }}</span>@endif</span>
+                            </figcaption>
+                        </figure>
+                    @endforeach
+                </div>
+                <div class="relative mt-8 flex items-center justify-between">
+                    <div class="flex gap-2">@foreach($testimonials as $k => $t)<button type="button" @click="go({{ $k }})" class="h-1.5 rounded-full transition-all duration-500" :class="i === {{ $k }} ? 'w-10 bg-brand-gold' : 'w-4 bg-white/30 hover:bg-white/60'" aria-label="Show review {{ $k + 1 }}"></button>@endforeach</div>
+                    <div class="flex gap-2">
+                        <button type="button" @click="go(i - 1)" class="grid size-11 place-items-center rounded-full border border-white/30 hover:bg-white hover:text-brand-navy" aria-label="Previous review"><svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M12.700 5.300a1 1 0 0 1 0 1.400L9.400 10l3.300 3.300a1 1 0 0 1-1.400 1.400l-4-4a1 1 0 0 1 0-1.400l4-4a1 1 0 0 1 1.400 0z"/></svg></button>
+                        <button type="button" @click="go(i + 1)" class="grid size-11 place-items-center rounded-full bg-brand-gold text-brand-navy hover:bg-white" aria-label="Next review"><svg class="size-5" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M7.300 14.700a1 1 0 0 1 0-1.400l3.300-3.300-3.300-3.300a1 1 0 0 1 1.400-1.400l4 4a1 1 0 0 1 0 1.400l-4 4a1 1 0 0 1-1.400 0z"/></svg></button>
+                    </div>
+                </div>
             </div>
-            <a href="{{ route('testimonials') }}" class="text-sm font-bold uppercase tracking-wide text-brand-blue-dark hover:underline">All testimonials &rarr;</a>
         </div>
-        <div class="mt-8 grid gap-5 md:grid-cols-3">
-            @foreach($testimonials as $t)
-                <figure class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
-                    <svg class="size-8 text-brand-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.500 6C6 7 4 9.500 4 13v5h6v-6H7c0-2 1-3.500 3-4.200L9.500 6zm10 0C16 7 14 9.500 14 13v5h6v-6h-3c0-2 1-3.500 3-4.200L19.500 6z"/></svg>
-                    <blockquote class="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{{ \Illuminate\Support\Str::words($t->quote, 45) }}</blockquote>
-                    <figcaption class="mt-4 border-t border-slate-100 pt-3 text-sm"><b>{{ $t->name }}</b>@if($t->location)<span class="block text-ink-soft">{{ $t->location }}</span>@endif</figcaption>
-                </figure>
-            @endforeach
-        </div>
+        <p class="mt-8 text-center"><a href="{{ route('testimonials') }}" class="text-sm font-bold uppercase tracking-wide text-brand-blue-dark hover:underline">Read all testimonials &rarr;</a></p>
     </div>
 </section>
 @endif

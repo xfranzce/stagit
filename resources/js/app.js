@@ -371,7 +371,7 @@ function initCounters() {
         const dur = 1600, t0 = performance.now();
         const tick = (now) => {
             const p = Math.min((now - t0) / dur, 1);
-            el.textContent = String(Math.round(to * (1 - Math.pow(1 - p, 3))));   // ease-out
+            el.textContent = Math.round(to * (1 - Math.pow(1 - p, 3))).toLocaleString('en-IE');   // ease-out
             if (p < 1) requestAnimationFrame(tick);
         };
         el.textContent = '0';

@@ -27,7 +27,7 @@ class HomeNewController extends Controller
         return view('home-new', [
             'dests' => $dests,
             'packages' => $packages,
-            'testimonials' => Testimonial::active()->inRandomOrder()->limit(3)->get(),
+            'testimonials' => Testimonial::active()->get()->filter(fn ($t) => mb_strlen($t->quote) >= 120 && mb_strlen($t->quote) <= 380)->shuffle()->take(5)->values(),
             'posts' => Post::published()->whereIn('slug', [
                 'discover-the-charm-of-courtyard-apartments-in-carrick-on-shannon',
                 'stag-party-activities-in-galway',
