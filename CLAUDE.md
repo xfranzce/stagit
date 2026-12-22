@@ -70,3 +70,5 @@ Live: https://fit-palegoldenrod-jay-75.hostingersite.com . GitHub: https://githu
 - PHP 8.5 needs `\Pdo\Mysql::ATTR_SSL_CA` (patched in `config/database.php`).
 - stagit.ie's `Directory` menu (30 location directory pages) and `Login & Pay` / booking form live on my-stagit.ie or are not copied yet: see CONTENT_TO_CONFIRM.md.
 - The old Scottish seed photos in `database/seed-images/` are unused (`ImageSeeder::ALT` is empty); delete them by hand.
+
+- **Unlisted redesign `/home-new`** (`HomeNewController`, `home-new.blade.php`; noindex, Disallow in robots, not in menus/sitemap): a modern layout of the home page (hero + quiz card, stats, photo destination cards, how it works, best-seller cards, why Stagit, reviews, news, CTA) using the same facts and data. The exact stagit.ie copy stays on `/`; to adopt the redesign, point `HomeController` at `home-new`.

@@ -1,0 +1,208 @@
+@extends('layouts.app')
+
+{{-- UNLISTED redesign of the home page (/home-new, noindex). Same business facts as the home page (nothing invented: 16 years, 18,900 guests a year,
+     Newstalk, reviews and posts are the source's); modern layout: big hero with the quiz in a card, stat strip, photo destination cards,
+     how it works, popular packages, why Stagit, reviews, news, final call to action. The exact copy of stagit.ie stays on "/". --}}
+@section('content')
+@php
+    $from = fn ($p) => collect($p->pricing ?? [])->min('price');
+    $why = [
+        ['We’ve done the research', 'With so many options out there it’s like finding a needle in a haystack. We’ve scoured the land and talked to the locals so you get the best of the Emerald Isle.', 'M21 21l-4.3-4.3M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0z'],
+        ['Experts in stag planning', 'We’ve been at it for 16 years and we’ve got all the craic and cunning to make your pal’s bash a belter.', 'M12 3l2.800 5.700 6.200.900-4.500 4.400 1.100 6.200L12 17.200 6.400 20.200l1.100-6.200L3 9.600l6.200-.900L12 3z'],
+        ['Here to help at every turn', 'Guidance on picking the perfect spot, a hand with lodgings and shenanigans, and an online payment system the whole group can use.', 'M18 10a6 6 0 1 0-12 0v3a2 2 0 0 0 2 2h1v-5H6m12 0h-3v5h1a2 2 0 0 0 2-2v-3zm-3 7v1a3 3 0 0 1-3 3h-1'],
+    ];
+@endphp
+
+{{-- Hero --}}
+<section class="relative isolate overflow-hidden bg-brand-navy text-white" aria-label="Find the best value stag party">
+    <img src="{{ asset('images/stagit/men-beer-bg-min.webp') }}" alt="" width="2560" height="600" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-50" fetchpriority="high">
+    <div class="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#121c29_8%,rgba(27,42,61,.82)_55%,rgba(27,42,61,.45)_100%)]"></div>
+    <div class="mx-auto grid max-w-[1170px] items-center gap-10 px-4 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+        <div>
+            <p class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[.14em]"><span class="size-1.5 rounded-full bg-brand-gold"></span>Ireland’s leading stag company</p>
+            <h1 class="mt-5 !text-[2.4rem] !font-extrabold !normal-case !leading-[1.1] !tracking-tight text-white sm:!text-[3.4rem]">Plan the stag party <span class="text-brand-gold">he’ll never forget.</span></h1>
+            <p class="mt-5 max-w-xl text-lg leading-relaxed text-white/85">Compare 100s of packages to find the best value stag party in Ireland. Our package finder saves the average group €17 per person.</p>
+            <div class="mt-8 flex flex-wrap gap-3">
+                <button type="button" class="btn btn-primary !rounded-full !px-7 !py-3" @click="$store.modal.show()">Get a free quote</button>
+                <a href="{{ route('packages.index') }}" class="inline-flex items-center rounded-full border border-white/40 px-7 py-3 text-sm font-bold uppercase tracking-wide text-white hover:bg-white hover:text-brand-navy">Browse packages</a>
+            </div>
+            <ul class="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm text-white/80">
+                @foreach(['16 years of stag parties', 'Pay securely online', 'Hotels and activities sorted'] as $t)
+                    <li class="flex items-center gap-2"><svg class="size-4 text-brand-teal" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M16.700 5.300a1 1 0 0 1 0 1.400l-7.500 7.500a1 1 0 0 1-1.400 0L3.300 9.700a1 1 0 1 1 1.400-1.400l3.800 3.800 6.800-6.800a1 1 0 0 1 1.400 0z"/></svg>{{ $t }}</li>
+                @endforeach
+            </ul>
+        </div>
+        <div class="rounded-2xl bg-white p-4 text-brand-navy shadow-2xl ring-1 ring-black/5 sm:p-6">
+            <p class="mb-3 text-center text-lg font-bold">Find the best value <span class="text-brand-blue-dark">stag party</span> trip now</p>
+            <x-hero-survey/>
+        </div>
+    </div>
+</section>
+
+{{-- Stats --}}
+<section class="border-b border-slate-200 bg-white" aria-label="Stagit in numbers">
+    <dl class="mx-auto grid max-w-[1170px] grid-cols-2 gap-y-6 px-4 py-8 text-center md:grid-cols-4">
+        @foreach([['16', 'years planning stag parties'], ['18,900', 'people enjoy our parties each year'], [$destinationCount, 'destinations across Ireland and the UK'], ['Newstalk', 'where we have been featured']] as [$n, $l])
+            <div class="px-2"><dt class="text-3xl font-extrabold tracking-tight text-brand-navy">{{ $n }}</dt><dd class="mt-1 text-sm text-ink-soft">{{ $l }}</dd></div>
+        @endforeach
+    </dl>
+</section>
+
+{{-- Destinations --}}
+<section class="bg-brand-mist py-16" aria-labelledby="d-h">
+    <div class="mx-auto max-w-[1170px] px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-blue-dark">Where to?</p>
+                <h2 id="d-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight">Best stag party destinations in Ireland</h2>
+            </div>
+            <a href="{{ route('destinations.index') }}" class="text-sm font-bold uppercase tracking-wide text-brand-blue-dark hover:underline">All destinations &rarr;</a>
+        </div>
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($dests as $d)
+                <a href="{{ route('destinations.show', $d->slug) }}" class="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-brand-navy shadow-sm">
+                    @if($d->image)<x-picture :path="$d->image" :alt="$d->name" sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" class="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>@endif
+                    <span class="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/90 via-brand-navy/20 to-transparent"></span>
+                    <span class="absolute inset-x-0 bottom-0 p-5 text-white">
+                        <span class="block text-xl font-bold">Stag party {{ $d->name }}</span>
+                        <span class="mt-1 flex items-center justify-between text-sm text-white/80"><span>{{ $d->packages_count }} {{ \Illuminate\Support\Str::plural('package', $d->packages_count) }}</span><span class="font-semibold text-brand-gold">Explore &rarr;</span></span>
+                    </span>
+                </a>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- How it works --}}
+<section class="bg-white py-16" aria-labelledby="h-h">
+    <div class="mx-auto max-w-[1170px] px-4">
+        <div class="mx-auto max-w-2xl text-center">
+            <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-blue-dark">Simple</p>
+            <h2 id="h-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight">Everything you need for the ultimate stag party</h2>
+        </div>
+        <ol class="mt-10 grid gap-5 md:grid-cols-4">
+            @foreach([['Some moolah to burn', 'Be ready to be a cash cow for this once-in-a-lifetime party. It’s worth every quid.'], ['A cozy place to crash', 'Not a dingy hostel with everyone crammed in like sardines. Accommodation fit for kings.'], ['Epic day to night activities', 'Paintballing, golf, bungee jumping or skydiving. Pick something everyone will enjoy (or at least survive).'], ['The best grub', 'Get fuelled for the night ahead with some serious nosh.']] as $i => [$t, $x])
+                <li class="rounded-2xl border border-slate-200 p-6">
+                    <span class="grid size-10 place-items-center rounded-full bg-brand-navy text-sm font-bold text-brand-gold">{{ $i + 1 }}</span>
+                    <h3 class="mt-4 !text-[1.05rem] !font-bold !normal-case">{{ $t }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-ink-soft">{{ $x }}</p>
+                </li>
+            @endforeach
+        </ol>
+    </div>
+</section>
+
+{{-- Popular packages --}}
+@if($packages->isNotEmpty())
+<section class="bg-brand-navy py-16 text-white" aria-labelledby="p-h">
+    <div class="mx-auto max-w-[1170px] px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-gold">Best sellers</p>
+                <h2 id="p-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight !text-white">Our most popular stag party ideas</h2>
+            </div>
+            <a href="{{ url('/top-10-stag-parties') }}" class="text-sm font-bold uppercase tracking-wide text-brand-gold hover:underline">View all top stag parties &rarr;</a>
+        </div>
+        <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            @foreach($packages as $p)
+                <article class="flex flex-col overflow-hidden rounded-2xl bg-white text-brand-navy shadow-lg">
+                    <a href="{{ $p->url() }}" class="relative block aspect-[3/2] overflow-hidden bg-brand-mist" tabindex="-1" aria-hidden="true">
+                        @if($p->coverPath())<x-picture :path="$p->coverPath()" :alt="$p->title" sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" class="h-full w-full object-cover"/>@endif
+                        <span class="absolute left-3 top-3 rounded-full bg-brand-gold px-3 py-1 text-[11px] font-extrabold uppercase tracking-wide">Best seller</span>
+                    </a>
+                    <div class="flex flex-1 flex-col p-5">
+                        <h3 class="!text-[1.05rem] !font-bold !normal-case"><a href="{{ $p->url() }}" class="text-brand-navy hover:text-brand-blue-dark">{{ $p->title }}</a></h3>
+                        @if($from($p))<p class="mt-2 text-sm text-ink-soft">From <b class="text-xl text-brand-purple">&euro;{{ number_format($from($p)) }}</b> per person</p>@endif
+                        <div class="mt-auto flex gap-2 pt-5">
+                            <button type="button" class="btn btn-primary !rounded-full flex-1 !px-3 !py-2.5 !text-xs" data-title="Get an instant quote" data-subtitle="{{ $p->title }}" @click="$store.modal.show({form:'package_quote', packageId: {{ $p->id }}, ...$el.dataset})">Get quote</button>
+                            <a href="{{ $p->url() }}" class="inline-flex flex-1 items-center justify-center rounded-full border border-brand-navy/25 px-3 py-2.5 text-xs font-bold uppercase tracking-wide hover:bg-brand-navy hover:text-white">Details</a>
+                        </div>
+                    </div>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- Why Stagit --}}
+<section class="bg-white py-16" aria-labelledby="w-h">
+    <div class="mx-auto max-w-[1170px] px-4">
+        <div class="mx-auto max-w-2xl text-center">
+            <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-blue-dark">Why Stagit</p>
+            <h2 id="w-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight">The first and only dedicated stag company in Ireland</h2>
+            <p class="mt-4 text-ink-soft">Since our launch in 2008 we’ve sent over 10,000 happy customers to unforgettable stag parties in Ireland, the UK and Europe.</p>
+        </div>
+        <div class="mt-10 grid gap-6 md:grid-cols-3">
+            @foreach($why as [$t, $x, $d])
+                <div class="rounded-2xl bg-brand-mist p-7">
+                    <span class="grid size-12 place-items-center rounded-xl bg-brand-navy text-brand-gold"><svg class="size-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $d }}"/></svg></span>
+                    <h3 class="mt-5 !text-[1.15rem] !font-bold !normal-case">{{ $t }}</h3>
+                    <p class="mt-2 text-sm leading-relaxed text-ink-soft">{{ $x }}</p>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
+
+{{-- Reviews --}}
+@if($testimonials->isNotEmpty())
+<section class="bg-brand-sky-light py-16" aria-labelledby="r-h">
+    <div class="mx-auto max-w-[1170px] px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-blue-dark">What customers say</p>
+                <h2 id="r-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight">Happy stags, happy groups</h2>
+            </div>
+            <a href="{{ route('testimonials') }}" class="text-sm font-bold uppercase tracking-wide text-brand-blue-dark hover:underline">All testimonials &rarr;</a>
+        </div>
+        <div class="mt-8 grid gap-5 md:grid-cols-3">
+            @foreach($testimonials as $t)
+                <figure class="flex flex-col rounded-2xl bg-white p-6 shadow-sm ring-1 ring-slate-200">
+                    <svg class="size-8 text-brand-gold" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.500 6C6 7 4 9.500 4 13v5h6v-6H7c0-2 1-3.500 3-4.200L9.500 6zm10 0C16 7 14 9.500 14 13v5h6v-6h-3c0-2 1-3.500 3-4.200L19.500 6z"/></svg>
+                    <blockquote class="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{{ \Illuminate\Support\Str::words($t->quote, 45) }}</blockquote>
+                    <figcaption class="mt-4 border-t border-slate-100 pt-3 text-sm"><b>{{ $t->name }}</b>@if($t->location)<span class="block text-ink-soft">{{ $t->location }}</span>@endif</figcaption>
+                </figure>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- News --}}
+@if($posts->isNotEmpty())
+<section class="bg-white py-16" aria-labelledby="n-h">
+    <div class="mx-auto max-w-[1170px] px-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+            <div>
+                <p class="text-xs font-bold uppercase tracking-[.16em] text-brand-blue-dark">Blog</p>
+                <h2 id="n-h" class="mt-2 !text-[2rem] !font-extrabold !normal-case !tracking-tight">Stag party ideas, tips &amp; news</h2>
+            </div>
+            <a href="{{ route('blog.index') }}" class="text-sm font-bold uppercase tracking-wide text-brand-blue-dark hover:underline">All news &rarr;</a>
+        </div>
+        <div class="mt-8 grid gap-5 md:grid-cols-3">
+            @foreach($posts as $p)
+                <article class="flex flex-col rounded-2xl border border-slate-200 p-6 transition hover:-translate-y-0.5 hover:shadow-lg">
+                    @if($p->category)<p class="text-xs font-bold uppercase tracking-wide text-brand-blue-dark">{{ $p->category }}</p>@endif
+                    <h3 class="mt-2 !text-[1.15rem] !font-bold !normal-case !leading-snug"><a href="{{ route('blog.show', $p->slug) }}" class="text-brand-navy hover:text-brand-blue-dark">{{ $p->title }}</a></h3>
+                    <p class="mt-3 flex-1 text-sm leading-relaxed text-ink-soft">{{ \Illuminate\Support\Str::words(strip_tags($p->body ?: $p->excerpt), 28) }}</p>
+                    <a href="{{ route('blog.show', $p->slug) }}" class="mt-4 text-sm font-bold uppercase tracking-wide text-brand-blue-dark hover:underline">Read more &rarr;</a>
+                </article>
+            @endforeach
+        </div>
+    </div>
+</section>
+@endif
+
+{{-- Final call to action --}}
+<section class="bg-brand-navy py-14 text-center text-white" aria-labelledby="c-h">
+    <div class="mx-auto max-w-2xl px-4">
+        <h2 id="c-h" class="!text-[2rem] !font-extrabold !normal-case !tracking-tight !text-white">Ready to start planning your stag party?</h2>
+        <p class="mt-3 text-white/80">Tell us a little about the group and we’ll come back with the best value options.</p>
+        <div class="mt-7 flex flex-wrap justify-center gap-3">
+            <button type="button" class="btn btn-primary !rounded-full !px-8 !py-3" @click="$store.modal.show()">Get a free quote</button>
+            <a href="{{ route('contact') }}" class="inline-flex items-center rounded-full border border-white/40 px-8 py-3 text-sm font-bold uppercase tracking-wide hover:bg-white hover:text-brand-navy">Contact us</a>
+        </div>
+    </div>
+</section>
+@endsection

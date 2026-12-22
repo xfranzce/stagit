@@ -11,6 +11,7 @@ use App\Http\Controllers\TourTypeController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', HomeController::class)->name('home');
+Route::get('/home-new', \App\Http\Controllers\HomeNewController::class)->name('home-new'); // unlisted redesign preview (noindex)
 
 Route::get('/packages', [PackageController::class, 'index'])->name('packages.index');
 Route::get('/packages/{package:slug}', [PackageController::class, 'show'])->name('packages.show');
