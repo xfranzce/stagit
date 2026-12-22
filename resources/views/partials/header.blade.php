@@ -1,5 +1,5 @@
 {{-- Header copied from stagit.ie (2026-12-22): navy bar, logo left, blue uppercase menu (Home, Packages, About Us, Directory,
-     Login & Pay, Contact Us) with drop-downs, yellow "Enquire now". The pages start with a hero photo below the bar. --}}
+     Login & Pay, Contact Us) with drop-downs, yellow "Enquire now". Sticky: stays at the top while scrolling. --}}
 @php
     $tops = [
         'ireland' => ['Top 5 Ireland', ['carrick-on-shannon', 'carlingford', 'kilkenny', 'galway', 'mullingar']],
@@ -27,7 +27,7 @@
     $logo = \App\Models\Media::forPath($site['logo'] ?? null);
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/stagit/logo-min.png');
 @endphp
-<header class="relative z-40 bg-brand-navy" x-data="{ mobile: false, open: null }" @keydown.escape="open = null; mobile = false">
+<header class="sticky top-0 z-40 bg-brand-navy shadow-md" x-data="{ mobile: false, open: null }" @keydown.escape="open = null; mobile = false">
     <div class="mx-auto flex max-w-[1170px] items-center justify-between gap-4 px-4 py-2 lg:items-end lg:py-[9px]">
         <a href="{{ url('/') }}" class="shrink-0" aria-label="{{ $site['brand_name'] }} home">
             <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}, {{ $site['tagline'] ?? '' }}" width="220" height="58" class="h-12 w-auto lg:h-[70px]">
