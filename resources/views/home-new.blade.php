@@ -133,39 +133,6 @@
 </section>
 @endif
 
-{{-- Why Stagit: dark photo band, big gold counters on the left, glass cards on the right --}}
-<section class="relative isolate overflow-hidden bg-brand-navy-dark py-20 text-white lg:py-28" aria-labelledby="w-h" data-reveal="up">
-    @if($stemPath('kilkenny'))<x-picture :path="$stemPath('kilkenny')" alt="" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-40"/>@endif
-    <div class="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_85%_10%,rgba(255,210,3,.18),transparent_60%),radial-gradient(50%_50%_at_0%_100%,rgba(32,162,238,.25),transparent_60%),linear-gradient(180deg,rgba(18,28,41,.88),rgba(18,28,41,.96))]" aria-hidden="true"></div>
-    <div class="mx-auto grid max-w-[1170px] items-center gap-14 px-4 lg:grid-cols-[1.05fr_1fr]">
-        <div>
-            <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-brand-gold"><span class="h-px w-8 bg-brand-gold"></span>Why Stagit</p>
-            <h2 id="w-h" class="mt-4 !text-[2.4rem] !font-extrabold !normal-case !leading-[1.08] !tracking-tight !text-white sm:!text-[3.2rem]">The first and only <span class="bg-gradient-to-r from-brand-gold to-[#ffb703] bg-clip-text text-transparent">dedicated stag company</span> in Ireland.</h2>
-            <p class="mt-5 max-w-lg text-lg leading-relaxed text-white/75">Since our launch in 2008 we’ve sent over 10,000 happy customers to unforgettable stag parties in Ireland, the UK and Europe.</p>
-            <dl class="mt-10 grid max-w-xl grid-cols-3 divide-x divide-white/15">
-                <div class="pr-3"><dt class="sr-only">Years</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="16">16</span></dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">years of stag parties</p></div>
-                <div class="px-3"><dt class="sr-only">Customers</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="10000">10,000</span>+</dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">happy customers</p></div>
-                <div class="pl-3"><dt class="sr-only">Each year</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="18900">18,900</span></dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">guests each year</p></div>
-            </dl>
-            <div class="mt-10"><button type="button" class="btn btn-primary !rounded-full !px-8 !py-3" @click="$store.modal.show()">Plan my stag party</button></div>
-        </div>
-        <div class="space-y-4" data-reveal-stagger>
-            @foreach($why as $i => [$t, $x, $d])
-                <div class="group relative overflow-hidden rounded-2xl border border-white/15 bg-white/[.07] p-6 pl-7 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-brand-gold/60 hover:bg-white/[.12] sm:p-7">
-                    <span class="pointer-events-none absolute -right-2 -top-4 select-none text-[6rem] font-black leading-none text-white/[.06] transition group-hover:text-brand-gold/20" aria-hidden="true">0{{ $i + 1 }}</span>
-                    <div class="relative flex items-start gap-5">
-                        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-gold to-[#ff9f1c] text-brand-navy shadow-lg shadow-brand-gold/20 transition group-hover:rotate-6 group-hover:scale-110"><svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $d }}"/></svg></span>
-                        <div>
-                            <h3 class="!text-[1.2rem] !font-bold !normal-case !text-white">{{ $t }}</h3>
-                            <p class="mt-1.5 text-[15px] leading-relaxed text-white/70">{{ $x }}</p>
-                        </div>
-                    </div>
-                </div>
-            @endforeach
-        </div>
-    </div>
-</section>
-
 {{-- Reviews: one big spotlight quote that rotates by itself, with the people listed beside it --}}
 @if($testimonials->isNotEmpty())
 @php $initials = fn ($n) => collect(preg_split('/\s+/', trim($n)))->map(fn ($w) => mb_strtoupper(mb_substr($w, 0, 1)))->take(2)->implode(''); @endphp
@@ -219,6 +186,39 @@
     </div>
 </section>
 @endif
+
+{{-- Why Stagit: dark photo band, big gold counters on the left, glass cards on the right --}}
+<section class="relative isolate overflow-hidden bg-brand-navy-dark py-20 text-white lg:py-28" aria-labelledby="w-h" data-reveal="up">
+    @if($stemPath('kilkenny'))<x-picture :path="$stemPath('kilkenny')" alt="" sizes="100vw" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-40"/>@endif
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(60%_60%_at_85%_10%,rgba(255,210,3,.18),transparent_60%),radial-gradient(50%_50%_at_0%_100%,rgba(32,162,238,.25),transparent_60%),linear-gradient(180deg,rgba(18,28,41,.88),rgba(18,28,41,.96))]" aria-hidden="true"></div>
+    <div class="mx-auto grid max-w-[1170px] items-center gap-14 px-4 lg:grid-cols-[1.05fr_1fr]">
+        <div>
+            <p class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[.2em] text-brand-gold"><span class="h-px w-8 bg-brand-gold"></span>Why Stagit</p>
+            <h2 id="w-h" class="mt-4 !text-[2.4rem] !font-extrabold !normal-case !leading-[1.08] !tracking-tight !text-white sm:!text-[3.2rem]">The first and only <span class="bg-gradient-to-r from-brand-gold to-[#ffb703] bg-clip-text text-transparent">dedicated stag company</span> in Ireland.</h2>
+            <p class="mt-5 max-w-lg text-lg leading-relaxed text-white/75">Since our launch in 2008 we’ve sent over 10,000 happy customers to unforgettable stag parties in Ireland, the UK and Europe.</p>
+            <dl class="mt-10 grid max-w-xl grid-cols-3 divide-x divide-white/15">
+                <div class="pr-3"><dt class="sr-only">Years</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="16">16</span></dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">years of stag parties</p></div>
+                <div class="px-3"><dt class="sr-only">Customers</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="10000">10,000</span>+</dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">happy customers</p></div>
+                <div class="pl-3"><dt class="sr-only">Each year</dt><dd class="whitespace-nowrap text-3xl font-extrabold tracking-tight text-brand-gold sm:text-[2.6rem]"><span data-count-to="18900">18,900</span></dd><p class="mt-1 text-xs uppercase tracking-wider text-white/60">guests each year</p></div>
+            </dl>
+            <div class="mt-10"><button type="button" class="btn btn-primary !rounded-full !px-8 !py-3" @click="$store.modal.show()">Plan my stag party</button></div>
+        </div>
+        <div class="space-y-4" data-reveal-stagger>
+            @foreach($why as $i => [$t, $x, $d])
+                <div class="group relative overflow-hidden rounded-2xl border border-white/15 bg-white/[.07] p-6 pl-7 backdrop-blur-md transition duration-300 hover:-translate-y-1 hover:border-brand-gold/60 hover:bg-white/[.12] sm:p-7">
+                    <span class="pointer-events-none absolute -right-2 -top-4 select-none text-[6rem] font-black leading-none text-white/[.06] transition group-hover:text-brand-gold/20" aria-hidden="true">0{{ $i + 1 }}</span>
+                    <div class="relative flex items-start gap-5">
+                        <span class="grid size-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-brand-gold to-[#ff9f1c] text-brand-navy shadow-lg shadow-brand-gold/20 transition group-hover:rotate-6 group-hover:scale-110"><svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{ $d }}"/></svg></span>
+                        <div>
+                            <h3 class="!text-[1.2rem] !font-bold !normal-case !text-white">{{ $t }}</h3>
+                            <p class="mt-1.5 text-[15px] leading-relaxed text-white/70">{{ $x }}</p>
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+    </div>
+</section>
 
 {{-- News --}}
 @if($posts->isNotEmpty())
