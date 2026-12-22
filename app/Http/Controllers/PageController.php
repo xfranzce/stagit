@@ -78,6 +78,9 @@ class PageController extends Controller
     public function credits()
     {
         $credits = json_decode((string) @file_get_contents(base_path('database/seed-images/credits.json')), true) ?: [];
+        foreach (require database_path('seeders/data/home-new-images.php') as [$title, $alt, $artist, $license]) {
+            $credits[] = ['title' => $title.' (Wikimedia Commons)', 'artist' => $artist, 'license' => $license];
+        }
 
         return view('pages.credits', [
             'credits' => $credits,

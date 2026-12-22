@@ -5,6 +5,8 @@
      how it works, popular packages, why Stagit, reviews, news, final call to action. The exact copy of stagit.ie stays on "/". --}}
 @section('content')
 @php
+    $img = require database_path('seeders/data/home-new-images.php');
+    $stemPath = fn ($key) => \App\Models\Media::byStem('home-new-'.$key)?->path;
     $from = fn ($p) => collect($p->pricing ?? [])->min('price');
     $why = [
         ['We’ve done the research', 'With so many options out there it’s like finding a needle in a haystack. We’ve scoured the land and talked to the locals so you get the best of the Emerald Isle.', 'M21 21l-4.3-4.3M17 10.500a6.500 6.500 0 1 1-13 0 6.500 6.500 0 0 1 13 0z'],
@@ -14,10 +16,14 @@
 @endphp
 
 {{-- Hero --}}
-<section class="relative isolate overflow-hidden bg-brand-navy text-white" aria-label="Find the best value stag party">
-    <img src="{{ asset('images/stagit/men-beer-bg-min.webp') }}" alt="" width="2560" height="600" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-50" fetchpriority="high">
-    <div class="absolute inset-0 -z-10 bg-[linear-gradient(100deg,#121c29_8%,rgba(27,42,61,.82)_55%,rgba(27,42,61,.45)_100%)]"></div>
-    <div class="mx-auto grid max-w-[1170px] items-center gap-10 px-4 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-20">
+<section class="relative overflow-hidden bg-brand-navy text-white" aria-label="Find the best value stag party">
+    @if($stemPath('hero'))
+        <x-picture :path="$stemPath('hero')" alt="" sizes="100vw" :priority="true" class="absolute inset-0 h-full w-full object-cover"/>
+    @else
+        <img src="{{ asset('images/stagit/men-beer-bg-min.webp') }}" alt="" width="2560" height="600" class="absolute inset-0 h-full w-full object-cover opacity-50" fetchpriority="high">
+    @endif
+    <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,28,41,.9)_0%,rgba(18,28,41,.7)_38%,rgba(18,28,41,.25)_70%,rgba(18,28,41,.15)_100%)]"></div>
+    <div class="relative mx-auto grid max-w-[1170px] items-center gap-10 px-4 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-20">
         <div>
             <p class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[.14em]"><span class="size-1.5 rounded-full bg-brand-gold"></span>Ireland’s leading stag company</p>
             <h1 class="mt-5 !text-[2.4rem] !font-extrabold !normal-case !leading-[1.1] !tracking-tight text-white sm:!text-[3.4rem]">Plan the stag party <span class="text-brand-gold">he’ll never forget.</span></h1>
@@ -61,7 +67,8 @@
         <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             @foreach($dests as $d)
                 <a href="{{ route('destinations.show', $d->slug) }}" class="group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-brand-navy shadow-sm">
-                    @if($d->image)<x-picture :path="$d->image" :alt="$d->name" sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" class="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>@endif
+                    @php $dp = $stemPath($d->slug) ?: $d->image; @endphp
+                    @if($dp)<x-picture :path="$dp" :alt="$img[$d->slug][1] ?? $d->name" sizes="(min-width: 1024px) 380px, (min-width: 640px) 45vw, 92vw" class="h-full w-full object-cover transition duration-500 group-hover:scale-105"/>@endif
                     <span class="absolute inset-0 bg-gradient-to-t from-brand-navy-dark/90 via-brand-navy/20 to-transparent"></span>
                     <span class="absolute inset-x-0 bottom-0 p-5 text-white">
                         <span class="block text-xl font-bold">Stag party {{ $d->name }}</span>
@@ -70,6 +77,7 @@
                 </a>
             @endforeach
         </div>
+        <p class="mt-5 text-xs text-ink-soft">Photos: @foreach($img as $k => [$t, $a, $who, $lic]){{ $who }} ({{ $lic }}){{ $loop->last ? '' : ', ' }}@endforeach, via Wikimedia Commons. <a href="{{ route('credits') }}" class="underline">Photo credits</a></p>
     </div>
 </section>
 
