@@ -54,8 +54,8 @@ Home page order: hero (photo + dark text box + quiz card) -> "Epic Stag Party Ce
 11. Phone numbers are stored E.164; the country picked next to the phone is saved as `enquiries.country_code`; declare a validation rule for every field a controller reads (`$request->validated()` only).
 12. Rich text goes through `Html::clean()` on save; output is `{!! !!}` only for that sanitised content (images only from `/storage/`).
 
-## Deploying
-Hosting details go in a git-ignored `.deploy.env`; deploy with `STG_SSH_PASSWORD=... bash scripts/deploy.sh "message"` (docs/reference/DEPLOYMENT.md). Never write a password into the repo. This project has its own git history (`git init`, no remote yet).
+## Deploying (live + GitHub): do this after EVERY change
+Live: https://fit-palegoldenrod-jay-75.hostingersite.com . GitHub: https://github.com/xfranzce/stagit (`main`). The owner wants every update to reach both, so **after any change run `bash scripts/deploy.sh "message"`** (builds, commits, pushes to GitHub, pulls on the server, migrates, caches, restarts PHP, checks 200). It logs in with the SSH key `~/.ssh/hostinger_ed25519`; server details are in the git-ignored `.deploy.env`; the database password is only in the server's `.env`. Never write a password into the repo. Code deploys do not change the live database: after changing content locally run `bash scripts/push-data.sh --yes` (replaces the live DB with the local one and uploads new photos; live admin edits are lost). Details and server notes (PHP 8.4 handler, sync queue, shared account with other sites): docs/reference/DEPLOYMENT.md.
 
 ## Conventions
 - Public views: Blade, server-rendered, one `<h1>` per page (the hero text is a `<div>`; the page H1 is under it, as on stagit.ie), SEO through `Seo::make()`, images through `<x-picture>`.
