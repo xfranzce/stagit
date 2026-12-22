@@ -1,0 +1,384 @@
+@import 'tailwindcss';
+
+/* Self-hosted Open Sans (stagit.ie uses Open Sans throughout): latin subset, variable weight, font-display: swap. */
+@font-face {
+    font-family: 'Open Sans Variable';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 300 800;
+    src: url('@fontsource-variable/open-sans/files/open-sans-latin-wght-normal.woff2') format('woff2-variations');
+}
+@font-face {
+    font-family: 'Open Sans Variable';
+    font-style: italic;
+    font-display: swap;
+    font-weight: 300 800;
+    src: url('@fontsource-variable/open-sans/files/open-sans-latin-wght-italic.woff2') format('woff2-variations');
+}
+
+@source '../../storage/framework/views/*.php';
+@source '../**/*.blade.php';
+@source '../**/*.js';
+
+/*
+ |----------------------------------------------------------------------
+ | DESIGN TOKENS: the ONLY place to change when re-skinning a brand.
+ | Brand palette copied from stagit.ie (theme stylesheet): navy #1b2a3d / #25364c, sky blue #20a2ee, link blue #25bdee,
+ | deep blue #0880c5, CTA yellow #ffd203, teal #38c8be, package-price purple #513b63 / #3b294a.
+ | Contrast (WCAG AA): navy text on yellow 10:1, white on navy 14:1, white on #0880c5 4.6:1. Sky blue #20a2ee is used for
+ | large headings, borders and fills behind navy/white BOLD text only; body-size links use brand-blue-dark.
+ |----------------------------------------------------------------------
+ */
+@theme {
+    --font-sans: 'Open Sans Variable', 'Open Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    --font-display: 'Open Sans Variable', 'Open Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+    --color-brand-sky: #e8f6fe;
+    --color-brand-gold: #ffd203;      /* stagit yellow (buttons) */
+    --color-brand-red: #d9363e;       /* errors only: stagit has no red; CTAs are yellow */
+    --color-brand-navy: #1b2a3d;
+    --color-brand-orange: #f7941d;    /* quiz card frame */
+
+    /* Derived tones */
+    --color-brand-sky-light: #f3fafe;
+    --color-brand-mist: #f7f7f7;      /* section background (stagit "partners" grey) */
+    --color-brand-navy-dark: #121c29;
+    --color-brand-navy-soft: #25364c;
+    --color-brand-blue: #20a2ee;
+    --color-brand-blue-dark: #0880c5;
+    --color-brand-teal: #38c8be;
+    --color-brand-teal-dark: #09b3a7;
+    --color-brand-purple: #513b63;
+    --color-brand-purple-dark: #3b294a;
+    --color-brand-red-dark: #b32a31;
+    --color-brand-gold-dark: #e6bb00;
+    --color-ink: #1b2a3d;
+    --color-ink-soft: #4a5565;
+
+    --breakpoint-xs: 30rem;
+
+    --radius-card: .25rem;
+    --shadow-card: 0 12px 32px -20px rgb(7 47 71 / 0.35);
+
+    --animate-fade-up: fade-up 0.4s ease-out both;
+    @keyframes fade-up {
+        from { opacity: 0; transform: translateY(8px); }
+        to { opacity: 1; transform: none; }
+    }
+}
+
+@layer base {
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    body {
+        font-family: var(--font-sans);
+        color: var(--color-ink);
+        background: #fff;
+        line-height: 1.8;
+        letter-spacing: .02em;
+        overflow-x: hidden;
+    }
+    h1, h2, h3, h4 { font-family: var(--font-display); line-height: 1.2; letter-spacing: .08em; font-weight: 700; color: var(--color-brand-navy);
+        /* even line lengths: never one word alone on the last line (e.g. "Chauffeur Driven / Tours Packages") */
+        text-wrap: balance; }
+    p { text-wrap: pretty; }
+    h1 { font-size: 1.75rem; text-transform: uppercase; }
+    @media (min-width: 40rem) { h1 { font-size: 2rem; } }
+    h2 { font-size: 1.5rem; } h3 { font-size: 1.2rem; }
+    @media (min-width: 40rem) { h2 { font-size: 1.9rem; } h3 { font-size: 1.4rem; } }
+    :focus-visible { outline: 3px solid var(--color-brand-orange); outline-offset: 2px; border-radius: 4px; }
+    img { height: auto; }
+    /* Tailwind v4 no longer shows the hand cursor on buttons */
+    button:not(:disabled), [role='button']:not(:disabled), summary { cursor: pointer; }
+    @media (prefers-reduced-motion: reduce) {
+        html { scroll-behavior: auto; }
+        *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+}
+
+@layer components {
+    .container-x { width: 100%; max-width: 1390px; margin-inline: auto; padding-inline: 1rem; }
+    @media (min-width: 40rem) { .container-x { padding-inline: 1.5rem; } }
+
+    .prose-ggt { max-width: 65ch; }
+    .prose-ggt > * + * { margin-top: 1rem; }
+    .prose-ggt h2 { font-size: 1.5rem; margin-top: 2rem; }
+    .prose-ggt h3 { font-size: 1.2rem; margin-top: 1.5rem; }
+    .prose-ggt ul { list-style: disc; padding-left: 1.25rem; }
+    .prose-ggt ol { list-style: decimal; padding-left: 1.25rem; }
+    .prose-ggt a { color: var(--color-brand-red-dark); text-decoration: underline; }
+    /* Rich text copied from stagit.ie inner pages: full column width, blue headings, inline photos */
+    /* Endless photo strip (partials/gst/marquee): the track holds two copies of the set and slides by one set */
+    .gst-marquee { overflow: hidden;
+        -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+        mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent); }
+    .gst-marquee-track { display: flex; width: max-content; animation: gst-marquee var(--marquee-duration, 45s) linear infinite; }
+    .gst-marquee:hover .gst-marquee-track, .gst-marquee:focus-within .gst-marquee-track { animation-play-state: paused; }
+    @keyframes gst-marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) {
+        .gst-marquee { overflow-x: auto; }
+        .gst-marquee-track { animation: none !important; }
+        .gst-marquee-track > [aria-hidden="true"] { display: none; }
+    }
+
+    .gst-prose { color: var(--color-ink); font-size: 1rem; line-height: 1.7; }
+    .gst-prose > * + * { margin-top: 1rem; }
+    .gst-prose h2 { font-size: 1.6rem; line-height: 1.2; font-weight: 800; margin-top: 2.25rem; color: var(--color-ink); }
+    .gst-prose h3 { font-size: 1.2rem; line-height: 1.3; font-weight: 700; margin-top: 1.75rem; color: var(--color-brand-blue); }
+    /* About page: the closing line of the intro is blue, the "Discover ..." line is the large heading (as on the source) */
+    .gst-prose.gst-about h2 { font-size: 1.2rem; line-height: 1.5; font-weight: 700; margin-top: 1.75rem; color: var(--color-brand-blue); }
+    .gst-prose.gst-about h3 { font-size: clamp(1.5rem, 3vw, 2rem); line-height: 1.15; font-weight: 800; margin-top: 1.25rem; text-transform: uppercase; color: var(--color-ink); }
+    .gst-prose h4 { font-size: 1.05rem; font-weight: 700; margin-top: 1.5rem; }
+    .gst-prose ul { list-style: disc; padding-left: 1.25rem; } .gst-prose ol { list-style: decimal; padding-left: 1.25rem; }
+    .gst-prose li + li { margin-top: .35rem; }
+    .gst-prose a { color: var(--color-brand-blue); text-decoration: underline; text-underline-offset: 2px; }
+    .gst-prose strong { font-weight: 700; }
+    .gst-prose figure img, .gst-prose > img { border-radius: .75rem; width: 100%; max-width: 40rem; height: auto; }
+    .gst-prose blockquote { border-left: 3px solid var(--color-brand-red); padding-left: 1rem; font-style: italic; }
+
+    /* Buttons: ONE system for every call to action. Shape, type, size and hover are shared;
+       only the colour variant changes. .btn-pill (= btn btn-primary) and .btn-box (= small btn) are kept as aliases
+       for the views copied from stagit.ie. Hover: darker fill + 2px lift + soft shadow (no lift with reduced motion). */
+    .btn, .btn-pill, .btn-box {
+        display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
+        min-height: 2.75rem; padding: .7rem 1.6rem; border: 2px solid transparent; border-radius: 0;
+        font-size: .95rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; line-height: 1.2; text-align: center;
+        cursor: pointer; transition: background-color .2s, color .2s, border-color .2s, box-shadow .2s, transform .2s;
+    }
+    :is(.btn, .btn-pill, .btn-box):hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 12px 24px -12px rgb(7 47 71 / .55); }
+    :is(.btn, .btn-pill, .btn-box):active:not(:disabled) { transform: none; box-shadow: none; }
+    :is(.btn, .btn-pill, .btn-box):disabled { opacity: .6; cursor: not-allowed; }
+    @media (prefers-reduced-motion: reduce) { :is(.btn, .btn-pill, .btn-box):hover { transform: none; } }
+
+    .btn-primary, .btn-pill, .btn-box.red { background: var(--color-brand-gold); color: #25364c; } /* CTA yellow, as on stagit.ie */
+    :is(.btn-primary, .btn-pill, .btn-box.red):hover { background: var(--color-brand-teal); color: #fff; }
+    .btn-gold { background: var(--color-brand-gold); color: var(--color-brand-navy); }
+    .btn-gold:hover { background: var(--color-brand-teal); color: #fff; }
+    .btn-teal { background: var(--color-brand-teal); color: #fff; }
+    .btn-teal:hover { background: var(--color-brand-gold); color: #25364c; }
+    .btn-white { background: #fff; color: var(--color-brand-navy); }
+    .btn-white:hover { background: var(--color-brand-sky); color: var(--color-brand-navy); }
+    .btn-outline { border-color: var(--color-brand-navy); color: var(--color-brand-navy); background: transparent; }
+    .btn-outline:hover { background: var(--color-brand-navy); color: #fff; }
+    .btn-outline-blue { border-color: var(--color-brand-blue); color: var(--color-brand-blue); background: transparent; }
+    .btn-outline-blue:hover { background: var(--color-brand-blue); color: #fff; }
+    .btn-outline-light, .btn-box.ghost { border-color: rgb(255 255 255 / .85); color: #fff; background: transparent; }
+    :is(.btn-outline-light, .btn-box.ghost):hover { background: #fff; color: var(--color-brand-navy); }
+
+    .btn-sm, .btn-box { min-height: 2.25rem; padding: .5rem 1rem; font-size: .8rem; }
+    .btn-lg { min-height: 3.25rem; padding: .9rem 2.5rem; font-size: 1.1rem; }
+
+    .field-label { display: block; font-weight: 700; font-size: .875rem; margin-bottom: .25rem; }
+    .field-input {
+        width: 100%; border: 1px solid #cecece; border-radius: 0; background: #fff; color: var(--color-ink);
+        padding: .6rem .75rem; min-height: 2.75rem; font-size: 1rem; /* 16px stops iOS zoom */
+    }
+    .field-input:focus { border-color: var(--color-brand-blue); outline: none; box-shadow: 0 0 0 3px rgb(4 108 172 / .3); }
+    .field-input[aria-invalid='true'] { border-color: var(--color-brand-red); }
+    .field-error { color: var(--color-brand-red-dark); font-size: .875rem; font-weight: 700; margin-top: .25rem; }
+
+    .card { background: #fff; border-radius: var(--radius-card); box-shadow: 0 1px 2px rgb(7 47 71 / .06), 0 12px 32px -20px rgb(7 47 71 / .35); overflow: hidden; }
+    .card img { transition: transform 1s ease; }
+    .card:hover img { transform: scale(1.04); }
+
+    /* Editorial eyebrow: small caps label with a leading rule */
+    .eyebrow { display: inline-flex; align-items: center; gap: .75rem; font-weight: 700; font-size: .72rem; letter-spacing: .24em; text-transform: uppercase; }
+    .eyebrow::before { content: ''; width: 1.75rem; height: 1px; background: currentColor; }
+    .eyebrow.centered::after { content: ''; width: 1.75rem; height: 1px; background: currentColor; }
+
+    /* Accent rule under section headings: Atlantic blue + red CTA colour */
+    .flag-rule { display: block; width: 3.5rem; height: 3px; margin-top: 1.25rem; background: linear-gradient(to right, var(--color-brand-blue) 0 64%, var(--color-brand-red) 64%); }
+    .flag-rule.centered { margin-inline: auto; }
+
+    /* Large step numerals (01, 02, 03) */
+    .step-num { font-family: var(--font-display); font-weight: 500; font-size: 3.5rem; line-height: 1; color: var(--color-brand-red); }
+    [x-cloak] { display: none !important; }
+}
+
+/* Scrolling destination ticker (pauses on hover, static for reduced motion) */
+@layer components {
+    .marquee { overflow: hidden; }
+    .marquee-track { display: flex; width: max-content; animation: marquee 60s linear infinite; will-change: transform; }
+    .marquee:hover .marquee-track { animation-play-state: paused; }
+    @keyframes marquee { to { transform: translateX(-50%); } }
+    @media (prefers-reduced-motion: reduce) { .marquee-track { animation: none; flex-wrap: wrap; width: auto; justify-content: center; } .marquee-track [aria-hidden='true'] { display: none; } }
+}
+
+/* Hand-drawn highlight underline that draws itself in */
+.hl-underline path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: hl-draw 1.1s .5s ease-out forwards; }
+@keyframes hl-draw { to { stroke-dashoffset: 0; } }
+
+/* "Why book" collage: gentle floating second photo */
+@keyframes why-float { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-12px) rotate(1deg); } }
+.why-float { animation: why-float 7s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .why-float { animation: none; } }
+
+/* Alps banner: slow cinematic zoom */
+@keyframes banner-zoom { from { transform: scale(1); } to { transform: scale(1.12); } }
+.banner-zoom { animation: banner-zoom 28s ease-in-out infinite alternate; transform-origin: 60% 55%; }
+@media (prefers-reduced-motion: reduce) { .banner-zoom { animation: none; } }
+
+/* Scroll reveal (see initReveal in app.js): hidden state, then the section gets .rv-in when it scrolls into view */
+@media (prefers-reduced-motion: no-preference) {
+    [data-reveal] { overflow-x: clip; }
+    .rv { opacity: 0; transition: opacity .85s cubic-bezier(.22, .7, .2, 1) var(--rv-d, 0ms), transform .85s cubic-bezier(.22, .7, .2, 1) var(--rv-d, 0ms), filter .85s ease var(--rv-d, 0ms); will-change: opacity, transform; }
+    .rv-up { transform: translateY(2.5rem); }
+    .rv-rise { transform: translateY(4rem) scale(.96); }
+    .rv-left { transform: translateX(-2.5rem); }
+    .rv-right { transform: translateX(2.5rem); }
+    .rv-zoom { transform: scale(.92); }
+    .rv-blur { transform: translateY(1.5rem); filter: blur(10px); }
+    .rv-pop { transform: scale(.6) rotate(-8deg); transition-timing-function: cubic-bezier(.34, 1.56, .64, 1); }
+    .rv-in .rv { opacity: 1; transform: none; filter: none; }
+}
+
+/* Home page sections (not the hero): 90px top/bottom, 60px left/right from tablet width up (unlayered so it wins over py-* utilities) */
+@media (min-width: 40rem) { .home-sec, .home-secs > section { padding: 90px 60px; } }
+@media (min-width: 40rem) { .home-sec.home-sec-flush { padding-inline: 0; } }
+
+/*
+ |----------------------------------------------------------------------
+ | stagit.ie look (copied 2026-11-30): eyebrow with blue rule + red dot,
+ | italic blue accent words with a red underline, red pill buttons, pale saltire
+ | decorations behind light sections.
+ |----------------------------------------------------------------------
+ */
+@layer components {
+    .gst-eyebrow { display: inline-flex; align-items: center; gap: .6rem; font-size: .68rem; font-weight: 800; letter-spacing: .26em; text-transform: uppercase; color: var(--color-brand-blue); }
+    .gst-eyebrow::before { content: ''; width: 1.75rem; height: 1px; background: var(--color-brand-blue); }
+    .gst-eyebrow > .dot, .gst-eyebrow::after { content: none; }
+    .gst-eyebrow .dot { display: inline-block; width: .4rem; height: .4rem; border-radius: 9999px; background: var(--color-brand-red); box-shadow: 0 0 0 3px rgb(203 76 70 / .18); }
+    .gst-eyebrow.on-dark { color: #fff; }
+    .gst-eyebrow.on-dark::before { background: rgb(255 255 255 / .6); }
+    .gst-h2 { font-size: 2.1rem; line-height: 1.1; font-weight: 800; letter-spacing: -0.02em; color: var(--color-ink); }
+    @media (min-width: 64rem) { .gst-h2 { font-size: 3.25rem; } }
+    .gst-accent { font-style: italic; font-weight: 400; color: var(--color-brand-blue); text-decoration: underline; text-decoration-color: var(--color-brand-red); text-decoration-thickness: 2px; text-underline-offset: .18em; }
+    .gst-accent.on-dark { color: #fff; }
+    .gst-accent.plain { text-decoration-color: #7a8794; text-decoration-thickness: 1px; }
+    /* Shield saltires of the discount band (<x-discount-band>), sizes and offsets from stagit.ie */
+    .discount-shield { position: absolute; display: none; pointer-events: none; }
+    .discount-shield-left { top: 50%; left: -180px; width: 480px; height: 480px; opacity: .07; transform: translateY(-50%) rotate(-8deg); }
+    .discount-shield-right { top: 50%; right: -200px; width: 560px; height: 560px; opacity: .08; transform: translateY(-50%) rotate(6deg); }
+    @media (min-width: 48rem) { .discount-shield { display: block; } }
+    /* Pale shield saltires (blue shield, white cross) behind light sections and the footer, as on stagit.ie:
+       480px on the left, 560px on the right, kept near the 1390px content width on wide screens. */
+    .saltire { position: relative; isolation: isolate; overflow: hidden; }
+    .saltire::before, .saltire::after { content: none; position: absolute; z-index: -1; pointer-events: none;
+        background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3CclipPath id='c'%3E%3Cpath d='M100,8 L180,30 V110 Q180,160 100,192 Q20,160 20,110 V30 Z'/%3E%3C/clipPath%3E%3Cpath d='M100,8 L180,30 V110 Q180,160 100,192 Q20,160 20,110 V30 Z' fill='%23046cac'/%3E%3Cpath d='M20,30 L180,192 M180,30 L20,192' stroke='%23fff' stroke-width='22' clip-path='url%28%23c%29'/%3E%3C/svg%3E") center/contain no-repeat; }
+    .saltire::before { width: 30rem; height: 30rem; left: max(-11.25rem, calc(50% - 875px)); top: -6rem; opacity: .07; transform: rotate(-8deg); }
+    .saltire::after { width: 35rem; height: 35rem; right: max(-12.5rem, calc(50% - 895px)); bottom: -8rem; opacity: .08; transform: rotate(6deg); }
+    .saltire.saltire-top::after { top: -8rem; bottom: auto; }
+    .saltire.saltire-left-only::after { content: none; }
+}
+
+/* Dark footer: app.js (initFooterTone) adds .is-dark when the section above the footer is light */
+/* unlayered on purpose: it must beat the footer's bg-white / text / hover utilities */
+/* footer: both shields vertically centred, as on the source */
+.site-footer.saltire::before { top: calc(50% - 15rem); bottom: auto; }
+.site-footer.saltire::after { top: calc(50% - 17.5rem); bottom: auto; }
+/* phones: same size and placement as stagit.ie at 378px: 480px shield from the top left (centre 55px down),
+   560px shield bottom right (centre 150px above the end) */
+@media (max-width: 47.98rem) {
+    .site-footer.saltire::before { left: -160px; top: -185px; }
+    .site-footer.saltire::after { right: -180px; top: auto; bottom: -130px; }
+}
+.site-footer.is-dark { background-color: var(--color-brand-navy); color: #fff; }
+.site-footer.is-dark::before, .site-footer.is-dark::after { opacity: .06; }
+.site-footer.is-dark .footer-icon { color: #7cc0ea; }
+.site-footer.is-dark a:hover { color: var(--color-brand-gold); }
+.site-footer.is-dark > div:last-child { background-color: var(--color-brand-navy-dark); border-top: 1px solid rgb(255 255 255 / .08); }
+
+/* Centre a text block on phones/tablets and keep it left-aligned on desktop (two-column) layouts.
+   .mobile-center: below lg (1024px); .mobile-center-md: below md (768px), for blocks that sit beside a button from md. */
+@media (max-width: 63.98rem) {
+    .mobile-center { text-align: center; margin-inline: auto; }
+    .mobile-center.flex, .mobile-center .flex:not(.btn, .btn-pill) { justify-content: center; }
+    .mobile-center .gst-eyebrow { justify-content: center; }
+    .mobile-center > p, .mobile-center > div > p { margin-inline: auto; }
+}
+@media (max-width: 47.98rem) {
+    .mobile-center-md { text-align: center; margin-inline: auto; }
+    .mobile-center-md .flex, .mobile-center-md .gst-eyebrow { justify-content: center; }
+    .mobile-center-md > p { margin-inline: auto; }
+}
+.site-footer.is-dark .footer-logo { display: none; }
+.site-footer.is-dark .footer-logo-white { display: block; }
+
+/* Eyebrows are always one line. Phones: smaller, tighter tracking, shorter rule; app.js (fitEyebrows) shrinks any that still overflow. */
+.gst-eyebrow { white-space: nowrap; max-width: 100%; }
+@media (max-width: 39.98rem) {
+    .gst-eyebrow { font-size: .62rem; letter-spacing: .16em; gap: .45rem; }
+    .gst-eyebrow::before { width: 1.1rem; }
+}
+
+input[type="date"] { cursor: pointer; }
+
+/*
+ |----------------------------------------------------------------------
+ | stagit.ie components (copied from the theme stylesheet, 2026-12-22)
+ |----------------------------------------------------------------------
+ */
+@layer components {
+    /* Top bar + nav */
+    .stg-nav a { color: #20a2ee; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
+    .stg-nav a:hover, .stg-nav a:focus-visible { color: #fff; }
+    .stg-drop { background: #fff; box-shadow: 0 10px 25px -10px rgb(0 0 0 / .4); border-top: 3px solid #20a2ee; }
+    .stg-drop a { display: block; color: #1b2a3d; text-transform: none; letter-spacing: .02em; font-size: .85rem; padding: .35rem 1rem; }
+    .stg-drop a:hover { color: #20a2ee; background: #f3fafe; }
+
+    /* Hero: photo, dark text box left, white quiz card with orange frame right */
+    .stg-hero { background: #1b2a3d url('/images/stagit/men-beer-bg-min.webp') center / cover no-repeat; position: relative; }
+    .stg-hero::before { content: ''; position: absolute; inset: 0; background: rgb(0 0 0 / .25); }
+    .stg-hero-box { background: rgb(0 0 0 / .55); color: #fff; padding: 2.25rem 1.5rem; }
+    .stg-hero-box .h2 { font-size: 1.9rem; line-height: 1.3; font-weight: 700; letter-spacing: 0; color: #fff; }
+    .stg-hero-box .h2 b { color: #20a2ee; }
+    .stg-hero-box .h4 { margin-top: 1.25rem; font-size: 1.05rem; line-height: 1.5; letter-spacing: 0; color: #fff; }
+    .stg-quiz-title { color: #fff; font-size: 1.6rem; font-weight: 700; text-align: center; letter-spacing: 0; line-height: 1.2; }
+    .stg-quiz-title b { color: #ffd203; }
+    .stg-quiz { background: #fff; border: 5px solid #f7941d; color: #1b2a3d; padding: 1.25rem; }
+    .stg-quiz .bar { height: 1.1rem; border-radius: 9999px; background: #d9d9de; overflow: hidden; }
+    .stg-quiz .bar > div { height: 100%; background: #1863dc; color: #fff; font-size: .65rem; line-height: 1.1rem; padding-left: .5rem; font-weight: 700; }
+    .stg-quiz .q { color: #0880c5; font-size: 1.45rem; font-weight: 700; text-align: center; letter-spacing: 0; margin: 1.5rem 0 1rem; }
+    .stg-tile { background: #fff; border: 1px solid #cecece; color: #20a2ee; text-align: center; padding: .9rem .5rem; font-weight: 600; transition: border-color .2s, background .2s; }
+    .stg-tile:hover, .stg-tile[aria-pressed='true'] { border-color: #20a2ee; background: #f3fafe; }
+
+    /* Section titles */
+    .stg-title { text-align: center; text-transform: uppercase; font-size: 1.6rem; letter-spacing: .1em; margin-bottom: 1.75rem; }
+    .stg-copy { font-size: .875rem; line-height: 2; letter-spacing: .05em; color: #000; }
+    .stg-copy p { margin: 0 0 1em; }
+    .stg-copy a { color: #20a2ee; }
+    .stg-copy h2 { text-align: center; font-size: 1.5rem; margin: 1.5rem 0 1rem; }
+    .stg-copy h3 { font-size: 1.15rem; margin: 1.25rem 0 .75rem; }
+    .stg-copy ul { list-style: disc; padding-left: 1.25rem; }
+    .stg-copy img { max-width: 100%; height: auto; margin-inline: auto; }
+
+    /* "Featured in" + counter bands */
+    .stg-featured { background: #20a2ee url('/images/stagit/featured-in-bg-min.jpg') center / cover; color: #fff; }
+    .stg-counter { background: #25364c; color: #fff; }
+    .stg-digit { display: inline-block; background: #20a2ee; color: #fff; font-size: 3rem; font-weight: 700; line-height: 1; padding: .4rem .6rem; margin: 0 2px; border-bottom: 3px solid #0880c5; }
+
+    /* Package card (stagit .packages-listing) */
+    .stg-pkg { display: flex; flex-direction: column; height: 100%; }
+    .stg-pkg-prices { display: grid; grid-template-columns: 1fr 1fr; color: #fff; text-align: center; text-transform: uppercase; }
+    .stg-pkg-prices > div { padding: .9rem .25rem; font-size: .7rem; line-height: 1.1; letter-spacing: .04em; }
+    .stg-pkg-prices > div:nth-child(odd) { background: #513b63; }
+    .stg-pkg-prices > div:nth-child(even) { background: #3b294a; }
+    .stg-pkg-prices small { display: block; color: #ccc; font-size: .5rem; }
+    .stg-pkg-prices b { display: block; font-size: 1.3rem; line-height: 1.1; }
+    .stg-pkg-prices.two > div { background: #38c8be; }
+    .stg-pkg-prices.two > div:nth-child(even) { background: #09b3a7; }
+    .stg-pkg-name { background: #38c8be; color: #fff; text-transform: uppercase; text-align: center; padding: .7rem .6rem; font-size: 1rem; line-height: 1.1; letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .stg-pkg-list { border-inline: 2px solid #38c8be; padding: 1rem; flex: 1; }
+    .stg-pkg-list li { position: relative; list-style: none; padding-left: 1.6rem; margin-bottom: .3rem; font-size: .8rem; line-height: 1.6; letter-spacing: .02em; }
+    .stg-pkg-list li::before { content: ''; position: absolute; left: 0; top: .45rem; width: .8rem; height: .45rem; border-left: 2px solid #38c8be; border-bottom: 2px solid #38c8be; transform: rotate(-45deg); }
+    .stg-pkg-btn { display: block; width: 100%; text-align: center; text-transform: uppercase; font-size: 1rem; padding: .7rem .3rem; letter-spacing: .05em; }
+    .stg-pkg-btn.y { background: #ffd203; color: #25364c; } .stg-pkg-btn.y:hover { background: #38c8be; color: #fff; }
+    .stg-pkg-btn.t { background: #38c8be; color: #fff; } .stg-pkg-btn.t:hover { background: #ffd203; color: #25364c; }
+    .stg-ribbon { position: absolute; top: -.6rem; left: 50%; transform: translateX(-50%); background: #20a2ee; color: #fff; font-size: .6rem; font-weight: 700; letter-spacing: .08em; padding: .25rem .9rem; border: 2px solid #fff; border-radius: 9999px; z-index: 2; box-shadow: 0 2px 6px rgb(0 0 0 / .3); }
+
+    /* Sidebar boxes */
+    .stg-side { border: 1px solid #20a2ee; margin-bottom: 1.25rem; }
+    .stg-side > h4, .stg-side > .t { display: block; font-size: 1.1rem; letter-spacing: .03em; padding: .5rem .75rem; margin: 0; }
+    .stg-side .inner { padding: .75rem; font-size: .8rem; line-height: 1.8; }
+    .stg-tag { background: #20a2ee; color: #fff; text-align: center; text-transform: uppercase; letter-spacing: .1em; padding: .9rem .4rem; font-size: .9rem; }
+    .stg-blue-bar { background: #20a2ee; color: #fff; text-align: center; font-size: 1.5rem; padding: .6rem; text-transform: uppercase; letter-spacing: .05em; }
+}

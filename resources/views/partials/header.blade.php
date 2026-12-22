@@ -1,0 +1,94 @@
+{{-- Header copied from stagit.ie (2026-12-22): navy bar, logo left, blue uppercase menu (Home, Packages, About Us, Directory,
+     Login & Pay, Contact Us) with drop-downs, yellow "Enquire now". The pages start with a hero photo below the bar. --}}
+@php
+    $tops = [
+        'ireland' => ['Top 5 Ireland', ['carrick-on-shannon', 'carlingford', 'kilkenny', 'galway', 'mullingar']],
+        'world-wide' => ['Top 5 World Wide', ['benidorm', 'barcelona', 'prague', 'riga', 'budapest']],
+        'uk' => ['Top 5 UK', ['birmingham', 'bristol', 'edinburgh', 'liverpool', 'newcastle']],
+    ];
+    $dest = \App\Models\Destination::where('is_active', true)->pluck('name', 'slug');
+    $types = \App\Models\TourType::active()->get()->keyBy('slug');
+    $packages = [];
+    foreach ($tops as $slug => [$label, $places]) {
+        $items = [];
+        foreach ($places as $d) {
+            if (isset($dest[$d])) { $items[] = [$dest[$d], route('destinations.show', $d)]; }
+        }
+        $packages[] = [$label, isset($types[$slug]) ? route('tours.show', $slug) : '#', $items, 'View all'];
+    }
+    $about = [
+        ['Stag Party Ideas', url('/stag-party-ideas-guide')],
+        ['How to Book', url('/how-to-book')],
+        ['Why Book With Us', url('/why-book-with-us')],
+        ['Blog', route('blog.index')],
+    ];
+    $contact = [['Advertise', url('/advertise')], ['Enquiry Form', route('contact')], ['Booking Form', 'https://my-stagit.ie/booking-form?type=stag']];
+    $dirs = \App\Models\Page::where('slug', 'like', '%-directory')->orderBy('slug')->get(['slug', 'title']);
+    $logo = \App\Models\Media::forPath($site['logo'] ?? null);
+    $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/stagit/logo-min.png');
+@endphp
+<header class="sticky top-0 z-40 bg-brand-navy shadow-md" x-data="{ mobile: false, open: null }" @keydown.escape="open = null; mobile = false">
+    <div class="mx-auto flex max-w-[1170px] items-center justify-between gap-4 px-4 py-2">
+        <a href="{{ url('/') }}" class="shrink-0" aria-label="{{ $site['brand_name'] }} home">
+            <img src="{{ $logoSrc }}" alt="{{ $site['brand_name'] }}, {{ $site['tagline'] ?? '' }}" width="220" height="58" class="h-12 w-auto lg:h-14">
+        </a>
+
+        <nav aria-label="Main" class="stg-nav hidden items-center gap-5 lg:flex">
+            <a href="{{ url('/') }}">Home</a>
+            <div class="relative" @mouseenter="open = 'p'" @mouseleave="open = null">
+                <button type="button" class="stg-nav-btn text-[.78rem] uppercase tracking-[.06em] text-[#20a2ee] hover:text-white" :aria-expanded="open === 'p'" @click="open = open === 'p' ? null : 'p'">Packages <span class="text-[.6rem]">&#9662;</span></button>
+                <div x-cloak x-show="open === 'p'" class="stg-drop absolute left-0 top-full z-50 grid w-[34rem] grid-cols-3 gap-2 p-3">
+                    @foreach($packages as [$label, $href, $items, $all])
+                        <div>
+                            <a href="{{ $href }}" class="!px-1 font-bold">{{ $label }}</a>
+                            @foreach($items as [$n, $u])<a href="{{ $u }}" class="!px-1 !py-0.5 !text-[.8rem]">{{ $n }}</a>@endforeach
+                            <a href="{{ $href }}" class="!px-1 !py-0.5 !text-[.8rem] font-bold !text-[#20a2ee]">{{ $all }}</a>
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+            <div class="relative" @mouseenter="open = 'a'" @mouseleave="open = null">
+                <button type="button" class="text-[.78rem] uppercase tracking-[.06em] text-[#20a2ee] hover:text-white" :aria-expanded="open === 'a'" @click="open = open === 'a' ? null : 'a'">About Us <span class="text-[.6rem]">&#9662;</span></button>
+                <div x-cloak x-show="open === 'a'" class="stg-drop absolute left-0 top-full z-50 min-w-[13rem] py-2">
+                    @foreach($about as [$n, $u])<a href="{{ $u }}">{{ $n }}</a>@endforeach
+                </div>
+            </div>
+            @if($dirs->isNotEmpty())
+                <div class="relative" @mouseenter="open = 'd'" @mouseleave="open = null">
+                    <button type="button" class="text-[.78rem] uppercase tracking-[.06em] text-[#20a2ee] hover:text-white" :aria-expanded="open === 'd'" @click="open = open === 'd' ? null : 'd'">Directory <span class="text-[.6rem]">&#9662;</span></button>
+                    <div x-cloak x-show="open === 'd'" class="stg-drop absolute right-0 top-full z-50 grid w-[30rem] grid-cols-3 gap-x-2 p-3">
+                        @foreach($dirs as $d)<a href="{{ url('/'.$d->slug) }}" class="!px-1 !py-0.5 !text-[.8rem]">{{ ucwords(str_replace('-', ' ', preg_replace('/-directory$/', '', $d->slug))) }}</a>@endforeach
+                    </div>
+                </div>
+            @else
+                <a href="{{ url('/directories') }}">Directory</a>
+            @endif
+            <a href="https://my-stagit.ie" rel="noopener">Login &amp; Pay</a>
+            <div class="relative" @mouseenter="open = 'c'" @mouseleave="open = null">
+                <button type="button" class="text-[.78rem] uppercase tracking-[.06em] text-[#20a2ee] hover:text-white" :aria-expanded="open === 'c'" @click="open = open === 'c' ? null : 'c'">Contact Us <span class="text-[.6rem]">&#9662;</span></button>
+                <div x-cloak x-show="open === 'c'" class="stg-drop absolute right-0 top-full z-50 min-w-[12rem] py-2">
+                    @foreach($contact as [$n, $u])<a href="{{ $u }}">{{ $n }}</a>@endforeach
+                </div>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" @click="$store.modal.show()">Enquire now</button>
+        </nav>
+
+        <button type="button" class="grid size-11 place-items-center text-[#20a2ee] lg:hidden" :aria-expanded="mobile" aria-controls="mobile-menu" aria-label="Toggle navigation" @click="mobile = !mobile">
+            <svg viewBox="0 0 24 24" class="size-7" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path x-show="!mobile" d="M3 6h18M3 12h18M3 18h18"/><path x-cloak x-show="mobile" d="M6 6l12 12M18 6L6 18"/></svg>
+        </button>
+    </div>
+
+    <nav id="mobile-menu" x-cloak x-show="mobile" aria-label="Mobile" class="max-h-[80vh] overflow-y-auto bg-brand-blue lg:hidden">
+        <ul class="text-white">
+            <li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ url('/') }}">Home</a></li>
+            @foreach($packages as [$label, $href, $items, $all])
+                <li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $href }}">{{ $label }}</a></li>
+            @endforeach
+            @foreach($about as [$n, $u])<li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $u }}">{{ $n }}</a></li>@endforeach
+            <li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ url('/directories') }}">Directory</a></li>
+            <li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="https://my-stagit.ie" rel="noopener">Login &amp; Pay</a></li>
+            @foreach($contact as [$n, $u])<li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $u }}">{{ $n }}</a></li>@endforeach
+            <li class="p-3"><button type="button" class="btn btn-primary w-full" @click="mobile = false; $store.modal.show()">Enquire now</button></li>
+        </ul>
+    </nav>
+</header>
