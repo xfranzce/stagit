@@ -120,17 +120,38 @@
 
 <section class="mx-auto max-w-[1170px] px-4 py-10" aria-labelledby="news-h">
     <h2 id="news-h" class="stg-title">Stag party ideas, tips &amp; news</h2>
-    <div class="grid gap-6 md:grid-cols-3">
-        @foreach($posts->take(3) as $p)
-            <article class="text-sm">
-                @if($p->image)<a href="{{ route('blog.show', $p->slug) }}"><x-picture :path="$p->image" :alt="$p->title" sizes="(min-width: 768px) 360px, 92vw" class="mb-3 aspect-[3/2] w-full object-cover"/></a>@endif
-                <p class="text-xs text-ink-soft">{{ $p->published_at->format('M d, Y') }}</p>
-                <h3 class="!text-[1.25rem] !font-normal !normal-case"><a href="{{ route('blog.show', $p->slug) }}">{{ $p->title }}</a></h3>
-                <p class="stg-copy">{{ \Illuminate\Support\Str::limit($p->excerpt, 150) }}</p>
-                <a class="uppercase text-brand-blue-dark hover:underline" href="{{ route('blog.show', $p->slug) }}">Read more</a>
+    {{-- As on stagit.ie: the three newest posts as text cards (title, first 50 words, blue Read More, category, share icons), then page numbers. --}}
+    @php
+        $latest = \App\Models\Post::published()->whereIn('slug', [
+            'discover-the-charm-of-courtyard-apartments-in-carrick-on-shannon',
+            'stag-party-activities-in-galway',
+            'strike-up-the-fun-exploring-galway-bowling-scene',
+        ])->orderBy('id')->get();
+        if ($latest->isEmpty()) { $latest = $posts->take(3); }
+        $pages = max(1, (int) ceil(\App\Models\Post::published()->count() / 12));
+    @endphp
+    <div class="grid gap-x-10 gap-y-8 md:grid-cols-3">
+        @foreach($latest as $p)
+            @php $url = route('blog.show', $p->slug); @endphp
+            <article class="text-left">
+                <h3 class="!text-[1.9rem] !font-normal !normal-case !leading-[1.15] tracking-wide text-[#222]"><a href="{{ $url }}" class="!text-[#222]">{{ $p->title }}</a></h3>
+                <p class="mt-4 text-left text-[14px] leading-[1.8] tracking-wide text-[#999]">{{ \Illuminate\Support\Str::words(strip_tags($p->body ?: $p->excerpt), 50, '') }}</p>
+                <p class="my-4 text-center"><a href="{{ $url }}" class="inline-block rounded-md bg-[#2e93ea] px-4 py-1.5 text-[14px] tracking-wide text-[#cecece] hover:bg-[#25364c]">Read More</a></p>
+                @if($p->category)<p class="text-left text-[14px] tracking-wide text-[#2e93ea]"><svg class="mr-2 inline-block h-4 w-4 text-[#999]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 2h12a1 1 0 0 1 1 1v19l-7-5-7 5V3a1 1 0 0 1 1-1z"/></svg>{{ $p->category }}</p>@endif
+                <div class="mt-3 flex gap-1" aria-label="Share">
+                    @foreach([['Facebook','https://www.facebook.com/sharer/sharer.php?u=','M14 8V6.5c0-.7.2-1.2 1.3-1.2H17V2.2C16.6 2.1 15.6 2 14.5 2 12 2 10.3 3.5 10.3 6.2V8H7.5v3.4h2.8V22H14V11.4h2.6L17 8h-3z'],['X','https://twitter.com/share?url=','M4 4l7 9.5L4.3 20h1.8l5.7-5.5 4 5.5H20l-7.3-10L19.4 4h-1.8l-5.2 5-3.7-5H4z'],['LinkedIn','https://www.linkedin.com/shareArticle?url=','M5 9h3v10H5V9zm1.5-4.5a1.7 1.7 0 1 1 0 3.4 1.7 1.7 0 0 1 0-3.4zM10 9h2.9v1.4c.5-.9 1.6-1.6 3.1-1.6 3 0 3.6 2 3.6 4.6V19h-3v-5c0-1.2 0-2.7-1.7-2.7S13 12.600 13 14v5h-3V9z'],['Pinterest','https://pinterest.com/pin/create/button/?url=','M12 3a9 9 0 0 0-3.3 17.400c-.1-.7-.1-1.800 0-2.600l1-4.300s-.3-.5-.3-1.300c0-1.200.7-2.100 1.600-2.100.7 0 1.100.6 1.100 1.200 0 .7-.5 1.900-.7 2.900-.2.900.4 1.600 1.300 1.600 1.600 0 2.800-1.700 2.800-4.100 0-2.200-1.600-3.700-3.800-3.700-2.600 0-4.100 1.900-4.100 3.900 0 .8.3 1.600.7 2.100l-.1.600c-.1.300-.2.400-.5.300-1.500-.7-2.200-2.700-2.200-4.200 0-3.200 2.300-6.200 6.800-6.200 3.600 0 6.300 2.600 6.300 5.900 0 3.500-2.200 6.300-5.200 6.300-1 0-2-.5-2.300-1.200l-.6 2.400c-.2.900-.8 2-1.300 2.700A9 9 0 1 0 12 3z']] as [$n,$base,$d])
+                        <a href="{{ $base . urlencode($url) }}" rel="nofollow noopener" target="_blank" aria-label="Share on {{ $n }}" class="flex h-[38px] w-[38px] items-center justify-center border border-[#ccc] text-[#2e93ea] hover:bg-[#2e93ea] hover:text-white"><svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="{{ $d }}"/></svg></a>
+                    @endforeach
+                </div>
             </article>
         @endforeach
     </div>
-    <p class="mt-8 text-center"><a class="btn btn-primary" href="{{ route('blog.index') }}">All stag party news</a></p>
+    <nav class="mt-10 flex flex-wrap items-center justify-center gap-1 text-[14px]" aria-label="Pagination">
+        <span class="bg-[#2e93ea] px-3 py-1.5 text-[#cecece]">1</span>
+        @if($pages > 1)<a class="bg-[#cecece] px-3 py-1.5 text-[#2e93ea] hover:bg-[#2e93ea] hover:text-[#cecece]" href="{{ route('blog.index', ['page' => 2]) }}">2</a>@endif
+        @if($pages > 3)<span class="px-3 py-1.5 text-[#2e93ea]">&hellip;</span>@endif
+        @if($pages > 2)<a class="bg-[#cecece] px-3 py-1.5 text-[#2e93ea] hover:bg-[#2e93ea] hover:text-[#cecece]" href="{{ route('blog.index', ['page' => $pages]) }}">{{ $pages }}</a>@endif
+        @if($pages > 1)<a class="bg-[#cecece] px-3 py-1.5 text-[#2e93ea] hover:bg-[#2e93ea] hover:text-[#cecece]" href="{{ route('blog.index', ['page' => 2]) }}">Next &rarr;</a>@endif
+    </nav>
 </section>
 @endsection
