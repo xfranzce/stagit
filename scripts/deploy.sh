@@ -21,8 +21,8 @@ PHP=/opt/alt/php84/usr/bin/php
 echo "== build assets"; npm run build >/dev/null
 if [ -n "$(git status --porcelain)" ]; then git add -A && git commit -q -m "${1:-Update site}
 
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"; fi
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>"; fi
 echo "== push"; git push -q origin main
 echo "== upload build + pull + migrate"
-tar czf - public/build | "${SSH[@]}" "set -e; cd $STG_REMOTE_APP && git pull -q && tar xzf - && $PHP \$(which composer) install --no-dev -o -n -q && $PHP artisan migrate --force && $PHP artisan images:import-seed && $PHP artisan optimize >/dev/null && (pkill -f '[l]sphp' || true) && (setsid nohup $PHP artisan source:import < /dev/null >> storage/logs/source-import.log 2>&1 &)"
+tar czf - public/build | "${SSH[@]}" "set -e; cd $STG_REMOTE_APP && git pull -q && tar xzf - && $PHP \$(which composer) install --no-dev -o -n -q && $PHP artisan migrate --force && $PHP artisan images:import-seed && $PHP artisan optimize >/dev/null && (pkill -f '[l]sphp' || true)"
 echo "== live check"; curl -s -o /dev/null -w "%{http_code}\n" "$STG_URL"
