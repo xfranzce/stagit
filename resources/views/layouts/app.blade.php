@@ -72,6 +72,7 @@
 
 @include('partials.footer')
 @include('partials.mobile-cta')
+@include('partials.promo-bar')
 @include('partials.modal')
 
 @stack('scripts')

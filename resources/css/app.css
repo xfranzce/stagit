@@ -16,6 +16,22 @@
     src: url('@fontsource-variable/open-sans/files/open-sans-latin-wght-italic.woff2') format('woff2-variations');
 }
 
+/* Lato: the main menu on stagit.ie is set in Lato. */
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 400;
+    src: url('@fontsource/lato/files/lato-latin-400-normal.woff2') format('woff2');
+}
+@font-face {
+    font-family: 'Lato';
+    font-style: normal;
+    font-display: swap;
+    font-weight: 700;
+    src: url('@fontsource/lato/files/lato-latin-700-normal.woff2') format('woff2');
+}
+
 @source '../../storage/framework/views/*.php';
 @source '../**/*.blade.php';
 @source '../**/*.js';
@@ -319,10 +335,11 @@ input[type="date"] { cursor: pointer; }
  */
 @layer components {
     /* Top bar + nav */
-    .stg-nav a { color: #20a2ee; font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; }
-    .stg-nav a:hover, .stg-nav a:focus-visible { color: #fff; }
+    .stg-nav a, .stg-nav button { font-family: Lato, sans-serif; color: #25bdee; font-size: 15px; font-weight: 400; letter-spacing: 0; text-transform: uppercase; line-height: 20px; padding: 10px 9px; }
+    .stg-nav a:hover, .stg-nav button:hover, .stg-nav a:focus-visible, .stg-nav button:focus-visible { color: #fff; }
+    .stg-nav .caret { display: inline-block; width: 0; height: 0; margin-left: 2px; vertical-align: middle; border-top: 4px solid; border-right: 4px solid transparent; border-left: 4px solid transparent; }
     .stg-drop { background: #fff; box-shadow: 0 10px 25px -10px rgb(0 0 0 / .4); border-top: 3px solid #20a2ee; }
-    .stg-drop a { display: block; color: #1b2a3d; text-transform: none; letter-spacing: .02em; font-size: .85rem; padding: .35rem 1rem; }
+    .stg-drop a { display: block; color: #1b2a3d; font-family: var(--font-sans); font-weight: 700; text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.5; padding: .35rem 1rem; }
     .stg-drop a:hover { color: #20a2ee; background: #f3fafe; }
 
     /* Hero: photo, dark text box left, white quiz card with orange frame right */
