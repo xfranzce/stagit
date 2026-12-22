@@ -44,7 +44,8 @@ class SourceImport extends Command
         {--only= : Comma list: taxonomy,packages,activities,pages,directory,posts,testimonials,links,sources}
         {--refresh : Overwrite rows that already exist}
         {--no-images : Do not download photos}
-        {--limit=0 : Stop a part after this many items (testing)}';
+        {--limit=0 : Stop a part after this many items (testing)}
+        {--reverse : Work through the posts from the end of the list (run next to a normal run to halve the time)}';
 
     protected $description = 'Import the pages, packages, posts and reviews copied from stagit.ie';
 
@@ -53,8 +54,8 @@ class SourceImport extends Command
     /** Location indexes => tour type. */
     public const TYPES = [
         'ireland' => ['name' => 'Stag Party Ireland', 'index' => '/stag-party-locations-ireland', 'sort' => 1],
-        'uk' => ['name' => 'Stag Party UK', 'index' => '/stag-party-locations-uk/', 'sort' => 2],
-        'world-wide' => ['name' => 'Stag Party Worldwide', 'index' => '/stag-party-locations-world-wide', 'sort' => 3],
+        'uk' => ['name' => 'Stag Party Locations UK', 'index' => '/stag-party-locations-uk/', 'sort' => 2],
+        'world-wide' => ['name' => 'Stag Party Locations World Wide', 'index' => '/stag-party-locations-world-wide', 'sort' => 3],
     ];
 
     /** Plain content pages: source path => our page slug. */
@@ -95,11 +96,14 @@ class SourceImport extends Command
     ];
 
     /** Source paths that are tests, customer records, utility screens or spun filler: never imported as posts. */
-    private const SKIP_POST = '~/(onlinebooking|testhomepage)/|/(testing|test\d*|testform|formtest-?\d*|ffff|iframe|product|thank-you|booking-form|enquire-now|enquiryformtest|testcontactform|package-list-demo|hpvenue001|stag-builder[-\d]*|4197|testing-post|testing-new-slide|test-enquire|test1|testform-test|advertiseing-payment|activities-only|uk|warning|latest-news|announcement|jobs|customer-care|faq|testimonials)/?$|/post/(the|your)-.*(hen|pre-wedding)|/uncategorized/(your|the)-|/post/(the|your)-(actual-)?(hen|pre-wedding)~i';
+    public const SKIP_POST = '~/(onlinebooking|testhomepage)/|/(testing|test\d*|testform|formtest-?\d*|ffff|iframe|product|thank-you|booking-form|enquire-now|enquiryformtest|testcontactform|package-list-demo|hpvenue001|stag-builder[-\d]*|4197|testing-post|testing-new-slide|test-enquire|test1|testform-test|advertiseing-payment|announcement|customer-care|faq|testimonials)/?$|/post/(the|your)-.*(hen|pre-wedding)|/uncategorized/(your|the)-|/post/(the|your)-(actual-)?(hen|pre-wedding)~i';
 
     private array $media = [];
 
     private array $urlMap = [];
+
+    /** Photo URLs that are dead on stagit.ie itself (listed in storage/app/source-cache/broken-images.json for the audit). */
+    private array $broken = [];
 
     public function __construct(private ImageService $images)
     {
@@ -130,6 +134,9 @@ class SourceImport extends Command
             $run('links') && $this->links();
             $run('sources') && $this->sources();
         } finally {
+            $f = $this->cache('broken-images.json');
+            $old = is_file($f) ? (json_decode(File::get($f), true) ?: []) : [];
+            File::put($f, json_encode(array_keys(array_merge(array_fill_keys($old, true), $this->broken)), JSON_UNESCAPED_SLASHES));
             File::put($this->cache('urlmap.json'), json_encode($this->urlMap, JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT));
             $lock->release();
         }
@@ -270,13 +277,14 @@ class SourceImport extends Command
         $drop = ['.//script', './/style', './/form', './/iframe', './/noscript', ".//*[contains(@class,'gform_wrapper')]", ".//*[contains(@class,'packages-listing')]",
             ".//*[contains(@class,'sharedaddy')]", './/aside', ".//*[contains(@class,'xhilarate-sidebar')]", ".//*[contains(@class,'navigation')]",
             ".//*[contains(@class,'comments')]"];
-        if (! $keepH1) {
-            $drop[] = './/h1';
-        }
         foreach ($drop as $sel) {
             foreach (iterator_to_array($q->query($sel)) as $n) {
                 $n->parentNode?->removeChild($n);
             }
+        }
+        // the page's own title is the first H1; later H1s (some posts put a photo or a second heading in one) are content
+        if (! $keepH1 && ($title = $q->query('.//h1')->item(0))) {
+            $title->parentNode?->removeChild($title);
         }
         foreach (iterator_to_array($q->query('.//img')) as $img) {
             /** @var DOMElement $img */
@@ -302,6 +310,9 @@ class SourceImport extends Command
             $out .= $doc->saveHTML($c);
         }
 
+        // stagit.ie prints a raw plugin code in some directory entries: drop it
+        $out = preg_replace('~\[website-button[^\]]*\]~u', '', $out);
+
         return (string) Html::clean($out);
     }
 
@@ -325,18 +336,25 @@ class SourceImport extends Command
         }
         $local = $this->cache('img/'.md5($url).'.'.$ext);
         if (! is_file($local) || ! filesize($local)) {
-            try {
-                $res = Http::timeout(90)->withHeaders(['User-Agent' => 'Mozilla/5.0 (Stagit content import)'])->sink($local)->get($url);
-                clearstatcache(true, $local);
-                if (! $res->successful() || ! filesize($local)) {
-                    @unlink($local);
-                    $this->warn("  photo missing ({$res->status()}): $url");
+            // some resized copies ("-999x666.jpg") are 404 on stagit.ie itself: try the full-size original, then give up
+            $candidates = array_values(array_unique([$url, preg_replace('~-\d+x\d+(\.[a-z]+)$~i', '$1', $url), preg_replace('~-scaled(\.[a-z]+)$~i', '$1', $url)]));
+            $ok = false;
+            foreach ($candidates as $cand) {
+                try {
+                    $res = Http::timeout(90)->withHeaders(['User-Agent' => 'Mozilla/5.0 (Stagit content import)'])->sink($local)->get($cand);
+                    clearstatcache(true, $local);
+                    if ($res->successful() && filesize($local)) {
+                        $ok = true;
 
-                    return $this->media[$url] = null;
+                        break;
+                    }
+                } catch (\Throwable $e) {
                 }
-            } catch (\Throwable $e) {
                 @unlink($local);
-                $this->warn("  photo download failed: $url");
+            }
+            if (! $ok) {
+                $this->warn("  photo missing on stagit.ie itself: $url");
+                $this->broken[$url] = true;
 
                 return $this->media[$url] = null;
             }
@@ -403,12 +421,12 @@ class SourceImport extends Command
                 continue;
             }
             $x = $page['x'];
-            $descNode = $this->one($x, "//div[contains(@class,'description')]");
+            $descNode = $this->one($x, "//div[contains(@class,'description')]") ?? $this->one($x, "//div[@id='content']/div[contains(@class,'inner-content')]");
             $intro = $descNode ? $this->body($x, $descNode, true) : '';
             $type = TourType::firstOrNew(['slug' => $slug]);
             if (! $type->exists || $this->option('refresh')) {
                 $type->fill([
-                    'name' => $t['name'], 'icon' => 'map', 'sort' => $t['sort'], 'is_active' => true,
+                    'name' => $page['h1'] ?: $t['name'], 'icon' => 'map', 'sort' => $t['sort'], 'is_active' => true,
                     'summary' => Str::limit(trim(strip_tags($intro)), 300) ?: $t['name'],
                     'description' => $intro ?: null, 'seo_title' => $page['title'] ?: $t['name'],
                     'meta_description' => $page['description'] ?: null,
@@ -430,7 +448,7 @@ class SourceImport extends Command
                 $d = Destination::firstOrNew(['slug' => $dslug]);
                 if (! $d->exists || $this->option('refresh')) {
                     $d->fill([
-                        'name' => $name, 'sort' => ++$i + $t['sort'] * 100, 'is_active' => true,
+                        'name' => $name, 'label' => Str::limit($this->text($a), 120, ''), 'sort' => ++$i + $t['sort'] * 100, 'is_active' => true,
                         'tagline' => 'Stag party in '.$name,
                         'image' => $this->image($img?->getAttribute('src'), $this->text($a)),
                     ])->save();
@@ -495,11 +513,7 @@ class SourceImport extends Command
         if ($title === '') {
             return false;
         }
-        $slug = Str::limit(Str::slug($title), 150, '');
-        $existing = Package::withTrashed()->where('slug', $slug)->first();
-        if ($existing && ! $this->option('refresh')) {
-            return false;
-        }
+        $base = Str::limit(Str::slug($title), 140, '');
         $pricing = [];
         foreach ($x->query(".//div[contains(@class,'pprices')]/label", $li) as $label) {
             if (preg_match('/(\d+)\s*Nights?\s*From\s*(.*?)\s*(?:\x{20AC}|€)\s*([\d,]+)/u', $this->text($label), $m)) {
@@ -519,6 +533,30 @@ class SourceImport extends Command
             }
         }
         $prices = array_column($pricing, 'price');
+        // One row per card. The same title can appear on several location pages, and even twice on one page with
+        // different prices or lists: take the first slug whose row is this location's identical card, or free.
+        $existing = null;
+        $slug = $base;
+        for ($i = 1; $i < 12; $i++) {
+            $slug = $i === 1 ? $base : ($i === 2 && Package::withTrashed()->where('slug', $base)->where('destination_id', '!=', $d->id)->exists()
+                ? $base.'-'.Str::limit($d->slug, 9, '') : $base.'-'.$i);
+            $row = Package::withTrashed()->where('slug', $slug)->first();
+            if (! $row) {
+                break;
+            }
+            if ($row->destination_id === $d->id && ($row->pricing ?? []) === $pricing && array_values($row->inclusions ?? []) === $inclusions) {
+                $existing = $row;
+
+                break;
+            }
+            if ($row->destination_id !== $d->id && $i === 1) {
+                continue;
+            }
+            $row = null;
+        }
+        if ($existing && ! $this->option('refresh')) {
+            return false;
+        }
         $pkg = $existing ?: new Package();
         $pkg->fill([
             'tour_type_id' => $type?->id, 'destination_id' => $d->id, 'region' => $type?->slug, 'title' => $title, 'slug' => $slug,
@@ -558,14 +596,20 @@ class SourceImport extends Command
             if (! $path) {
                 continue;
             }
-            $slug = Str::slug(preg_replace(['~^/stag-party-activity-details/~', '~/$~', '~-(activity-)?details$~'], '', $path));
+            $slug = Str::slug(basename(rtrim($path, '/')));
+            $slug = preg_replace('~-(activity-)?details$~', '', $slug);
             $slug = trim(preg_replace('/-activity$/', '', $slug), '-');
             if ($slug === '') {
                 continue;
             }
-            $this->remember($path, '/travel-styles/'.$slug);
+            $other = array_search('/travel-styles/'.$slug, $this->urlMap, true);
+            if ($other !== false && $other !== $path) { // two sections can share a last segment
+                $slug = Str::slug(str_replace('/', '-', trim($path, '/')));
+            }
             $style = TravelStyle::firstOrNew(['slug' => $slug]);
             if ($style->exists && ! $this->option('refresh')) {
+                $this->remember($path, '/travel-styles/'.$slug);
+
                 continue;
             }
             if ($limit && ++$n > $limit) {
@@ -575,6 +619,7 @@ class SourceImport extends Command
             if (! $page) {
                 continue;
             }
+            $this->remember($path, '/travel-styles/'.$slug);
             $x = $page['x'];
             $body = $this->body($x);
             $name = $page['h1'] ?: Str::headline($slug);
@@ -623,7 +668,13 @@ class SourceImport extends Command
     {
         $this->info('Pages');
         $routes = ['about' => '/about', 'terms' => '/terms-and-conditions', 'privacy' => '/privacy-policy'];
-        foreach (self::PAGES as $path => $slug) {
+        $pages = self::PAGES;
+        foreach ($this->sitemap('sitemap-pages.xml') as $p) { // the per-location FAQ pages (/galway-location-faq/ ...)
+            if (preg_match('~^/([a-z0-9-]+-location-faq)/$~', $p, $lm)) {
+                $pages[$p] = $lm[1];
+            }
+        }
+        foreach ($pages as $path => $slug) {
             $page = $this->page(self::BASE.$path);
             if (! $page) {
                 continue;
@@ -699,22 +750,28 @@ class SourceImport extends Command
     private function testimonials(): void
     {
         $this->info('Testimonials');
+        $page = $this->page(self::BASE.'/testimonials/');
+        if (! $page) {
+            return;
+        }
+        $x = $page['x'];
         $n = 0;
-        for ($p = 1; $p <= 12; $p++) {
-            $page = $this->page(self::BASE.'/testimonials/'.($p > 1 ? "page/$p/" : ''));
-            if (! $page) {
-                break;
-            }
-            $x = $page['x'];
-            foreach ($x->query("//div[@id='content']//*[contains(@class,'testimonial')][.//p]") as $it) {
-                $quote = trim($this->text($this->one($x, './/p', $it)), "\"“” ");
-                $name = $this->text($this->one($x, ".//*[self::strong or self::b or contains(@class,'name')]", $it));
-                if (strlen($quote) < 10 || Testimonial::where('quote', $quote)->exists()) {
-                    continue;
+        foreach ($x->query("//div[@id='testimonials_container']//div[@class='testimonial']") as $it) {
+            $paras = [];
+            foreach ($x->query(".//div[@class='content']//p | .//div[@class='content']//li", $it) as $p) {
+                $t = $this->text($p);
+                if ($t !== '') {
+                    $paras[] = $t;
                 }
-                Testimonial::create(['name' => $name ?: 'Stagit customer', 'source' => 'stagit.ie', 'quote' => $quote,
-                    'is_placeholder' => false, 'is_active' => true, 'sort' => ++$n]);
             }
+            $quote = trim(implode("\n\n", $paras), "\"“” ");
+            $name = $this->text($this->one($x, ".//span[@class='name']", $it));
+            $heading = $this->text($this->one($x, './/h3', $it));
+            if (strlen($quote) < 10) {
+                continue;
+            }
+            Testimonial::updateOrCreate(['quote' => $quote, 'name' => $name ?: 'Stagit customer'], ['location' => $heading ?: null, 'source' => 'stagit.ie',
+                'is_placeholder' => false, 'is_active' => true, 'sort' => ++$n]);
         }
         $this->line("  $n testimonials");
     }
@@ -727,6 +784,7 @@ class SourceImport extends Command
         $paths = array_unique(array_merge($this->sitemap('sitemap-posts.xml'), $this->sitemap('sitemap-posts.xml?page=2')));
         $limit = (int) $this->option('limit');
         $n = 0;
+        $paths = $this->option('reverse') ? array_reverse($paths) : $paths;
         foreach ($paths as $path) {
             $trim = trim($path, '/');
             if (preg_match(self::SKIP_POST, $path) || isset(self::PAGES[$path]) || str_starts_with($trim, 'stag-party-activity-details/')) {
@@ -740,8 +798,9 @@ class SourceImport extends Command
             if ($other !== false && $other !== $path) { // two sections can share a last segment
                 $slug = Str::limit(Str::slug(str_replace('/', '-', $trim)), 180, '');
             }
-            $this->remember($path, '/blogs/'.$slug);
             if (Post::where('slug', $slug)->exists() && ! $this->option('refresh')) {
+                $this->remember($path, '/blogs/'.$slug);
+
                 continue;
             }
             if ($limit && ++$n > $limit) {
@@ -755,9 +814,10 @@ class SourceImport extends Command
             if (strlen(strip_tags($body)) < 80) {
                 continue;
             }
+            $this->remember($path, '/blogs/'.$slug);
             Post::updateOrCreate(['slug' => $slug], [
                 'title' => $page['h1'] ?: $page['title'], 'excerpt' => Str::limit(trim(strip_tags($body)), 300, ''),
-                'category' => Str::headline(explode('/', $trim)[0]), 'body' => $body, 'image' => $this->image($page['image'], $page['h1']),
+                'category' => Str::limit(Str::headline(explode('/', $trim)[0]), 95, ''), 'body' => $body, 'image' => $this->image($page['image'], $page['h1']),
                 'is_published' => true, 'published_at' => $page['date'] ?: now(), 'seo_title' => $page['title'] ?: null,
                 'meta_description' => $page['description'] ?: Str::limit(trim(strip_tags($body)), 155, ''), 'noindex' => false,
             ]);

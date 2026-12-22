@@ -2,7 +2,7 @@
 
 {{-- One location (stagit.ie /articles/stag-party-galway/): H1, intro text, then the package grid (two columns) next to the sidebar. --}}
 @section('main')
-    <h1 class="stg-title">{{ $destination->name }} Stag Party</h1>
+    <h1 class="stg-title">{{ $destination->tagline && ! str_starts_with($destination->tagline, 'Stag party in') ? $destination->tagline : $destination->name.' Stag Party' }}</h1>
     <div class="stg-copy">
         @if($destination->description){!! $destination->description !!}@elseif($destination->summary)<p>{{ $destination->summary }}</p>@endif
     </div>

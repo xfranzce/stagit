@@ -1,0 +1,265 @@
+# Audit: this site vs stagit.ie
+
+Generated 2026-12-22 05:19:26 by `php artisan source:audit`.
+
+## Home page
+
+- HTTP status: 200
+- Text match: **99.8 %** of the source's word sequences are on our home page
+- Photos in the source content: 1 (ours: 11, plus the design images)
+
+Source text not found on our home page (first 15):
+- `testimonials 3 of 103`
+
+## Pages (everything in the import URL map)
+
+- Pages checked: **897**
+- Identical within the threshold (text >= 97%, all photos, same title and description): **896**
+- With differences: **1**
+- Missing on our side or gone from the source: **0**
+- Photos missing in total: **0**
+
+| Source path | Our page | Difference | Text match % | Photos src/ours | Source text missing here (sample) |
+|---|---|---|---|---|---|
+| /bus-buddies/ | /bus-buddies | text 73.3% | 73.3 | 0/0 | `your details below loading` `details below loading for` `below loading for extended` `loading for extended tours` |
+
+## Package cards
+
+- Cards on the source location pages: **798**
+- Found in our database and compared: **798**
+- Not found in our database: **0**
+- With differences (prices, tick list, photo): **0**
+- Packages in our database: 797 (can exceed the source count when a card appears on two location pages)
+
+## Sitemap coverage
+
+- Pages and posts in stagit.ie's sitemaps that are copied here: **615**
+- Skipped on purpose (test pages, customer records, thank-you / unsubscribe / form screens, filler posts): **212**
+- Empty on stagit.ie itself (a title and no text, so nothing to copy): **8**
+- NOT copied: **1**
+- WordPress category archives (51) and tag archives (189) are listing pages generated from the posts; they are not copied (the blog list and the posts themselves are).
+
+- not copied: /blog/camel-laughs-like-peter-griffin-from-family-guy/
+- empty on the source: /activities/new-feature-list-of-activities/
+- empty on the source: /blog/beyonces-sexiest-photos-of-all-time/
+- empty on the source: /blog/rita-oras-latest-twitter-images/
+- empty on the source: /post/latest-news/
+- empty on the source: /blog/stag-party-games/
+- empty on the source: /wicklow-stag-party/stag-party-in-wicklow/
+- empty on the source: /athlone/stag-party-in-athlone/
+- empty on the source: /kenmare/stag-party-kenmare-activity-only/
+
+### Skipped on purpose (review: tell me if any should be copied)
+
+- skipped: /testimonials/
+- skipped: /confirm-subscription/
+- skipped: /thanks-for-getting-in-contact-carrick-on-shannon/
+- skipped: /thanks-for-getting-in-contact-kilkenny/
+- skipped: /thanks-for-getting-in-contact-galway/
+- skipped: /thanks-for-getting-in-contact-dublin/
+- skipped: /thanks-for-getting-in-contact-cork/
+- skipped: /thanks-for-getting-in-contact-waterford/
+- skipped: /thanks-for-getting-in-contact-mullingar/
+- skipped: /thanks-for-getting-in-contact-letterkenny/
+- skipped: /thanks-for-getting-in-contact-athlone/
+- skipped: /thanks-for-getting-in-contact-wexford/
+- skipped: /thanks-for-getting-in-contact-sligo/
+- skipped: /thanks-for-getting-in-contact-belfast/
+- skipped: /thanks-for-getting-in-contact-westport/
+- skipped: /thanks-for-getting-in-contact-killarney/
+- skipped: /thanks-for-getting-in-contact-dingle/
+- skipped: /thanks-for-getting-in-contact-kinsale/
+- skipped: /thanks-for-getting-in-contact-lahinch/
+- skipped: /thanks-for-getting-in-contact-cavan/
+- skipped: /thanks-for-getting-in-contact-carlow/
+- skipped: /thanks-for-getting-in-contact-carlingford/
+- skipped: /thanks-for-getting-in-contact-limerick/
+- skipped: /thanks-for-getting-in-contact-meath/
+- skipped: /thanks-for-getting-in-contact-wicklow/
+- skipped: /thanks-for-getting-in-contact-kenmare/
+- skipped: /thanks-for-getting-in-contact-liverpool/
+- skipped: /thanks-for-getting-in-contact-newcastle/
+- skipped: /thanks-for-getting-in-contact-edinburgh/
+- skipped: /thanks-for-getting-in-contact-prague/
+- skipped: /thanks-for-getting-in-contact-barcelona/
+- skipped: /thanks-for-getting-in-contact-madrid/
+- skipped: /thanks-for-getting-in-contact-budapest/
+- skipped: /thanks-for-getting-in-contact-hamburg/
+- skipped: /thanks-for-getting-in-contact-munich/
+- skipped: /thanks-for-getting-in-contact-berlin/
+- skipped: /sample-quiz/
+- skipped: /blog/
+- skipped: /link-expired/
+- skipped: /package-quiz-form/
+- skipped: /package-form/
+- skipped: /test-page-2/
+- skipped: /stag-weekend-builder/
+- skipped: /test-page/
+- skipped: /thanks-quiz/
+- skipped: /stag-package-quote/
+- skipped: /thanks-for-getting-in-touch/
+- skipped: /under-maintenance/
+- skipped: /unsubscribe-to-our-list/
+- skipped: /unsubscribe-listing/
+- skipped: /unsubscribe/
+- skipped: /thank-you/
+- skipped: /testing-view/
+- skipped: /booking-form/
+- skipped: /enquire-now/
+- skipped: /contact-us/
+- skipped: /package-enquiry/
+- skipped: /get-a-stag-party-quote-today-fill-out-the-below-contact-form-now/
+- skipped: /thank-you-for-your-enquiry/
+- skipped: /thank-you-for-entering-our-free-stag-party-competition/
+- skipped: /thanks-for-getting-in-contact/
+- skipped: /book-form/
+- skipped: /booking-form-2/
+- skipped: /agree-to-terms-and-conditions/
+- skipped: /shop/
+- skipped: /post/the-actual-pre-wedding-bridal-occasion-takes-place-here/
+- skipped: /post/the-actual-pre-wedding-bridal-party-happens-at-this-point/
+- skipped: /stag-day-activities/testhomepage/
+- skipped: /post/testing-post/
+- skipped: /post/testing-new-slide/
+- skipped: /post/test-enquire/
+- skipped: /post/announcement/
+- skipped: /post/package-list-demo/
+- skipped: /post/iframe/
+- skipped: /post/test1/
+- skipped: /post/4197/
+- skipped: /onlinebooking/mccallion/
+- skipped: /onlinebooking/kennedy/
+- skipped: /post/testform-test/
+- skipped: /onlinebooking/smyth/
+- skipped: /uncategorized/formtest-2/
+- skipped: /uncategorized/ffff/
+- skipped: /onlinebooking/tuff/
+- skipped: /onlinebooking/hayden/
+- skipped: /onlinebooking/regan/
+- skipped: /onlinebooking/curran/
+- skipped: /onlinebooking/mountain/
+- skipped: /onlinebooking/carr/
+- skipped: /onlinebooking/birmingham/
+- skipped: /onlinebooking/connolly/
+- skipped: /onlinebooking/leonard/
+- skipped: /onlinebooking/madigan/
+- skipped: /onlinebooking/gammell/
+- skipped: /onlinebooking/andrew-fanning/
+- skipped: /onlinebooking/keith-dicioccio/
+- skipped: /onlinebooking/union/
+- skipped: /onlinebooking/boyle/
+- skipped: /onlinebooking/mcloughlin/
+- skipped: /onlinebooking/whyte/
+- skipped: /onlinebooking/kelly/
+- skipped: /onlinebooking/mangan/
+- skipped: /onlinebooking/manley/
+- skipped: /onlinebooking/taheny/
+- skipped: /onlinebooking/keith-markey-stag-group/
+- skipped: /onlinebooking/kenny/
+- skipped: /onlinebooking/finnegan/
+- skipped: /onlinebooking/mcgovern/
+- skipped: /post/booking-form/
+- skipped: /post/product/
+- skipped: /onlinebooking/dunne/
+- skipped: /post/thank-you/
+- skipped: /post/enquiryformtest/
+- skipped: /onlinebooking/molloy/
+- skipped: /onlinebooking/murray/
+- skipped: /onlinebooking/rooney/
+- skipped: /onlinebooking/declankeane/
+- skipped: /onlinebooking/jamie-maxwell/
+- skipped: /onlinebooking/barry-galvin/
+- skipped: /onlinebooking/andrew-mackay/
+- skipped: /post/your-hen-gathering-transpires-here-2/
+- skipped: /post/the-pre-wedding-bridal-gathering-happens-here/
+- skipped: /post/your-hen-special-event-happens-here/
+- skipped: /post/the-pre-wedding-bridal-bash-comes-about-right-here/
+- skipped: /post/your-pre-wedding-bridal-gathering-takes-place-right-here/
+- skipped: /post/the-hen-special-event-comes-about-here/
+- skipped: /post/your-pre-wedding-bridal-soiree-transpires-at-this-point/
+- skipped: /post/your-pre-wedding-bridal-gathering-transpires-here/
+- skipped: /post/the-hen-occasion-comes-about-at-this-point-2/
+- skipped: /post/the-pre-wedding-bridal-gathering-happens-right-here/
+- skipped: /post/the-hen-occasion-comes-about-at-this-point/
+- skipped: /post/your-pre-wedding-bridal-special-event-transpires-here/
+- skipped: /post/the-actual-hen-bash-transpires-right-here/
+- skipped: /post/the-actual-pre-wedding-bridal-bash-happens-here/
+- skipped: /post/the-actual-hen-bash-takes-place-right-here/
+- skipped: /post/the-actual-pre-wedding-bridal-soiree-takes-place-right-here-2/
+- skipped: /post/your-pre-wedding-bridal-gathering-transpires-right-here-2/
+- skipped: /post/your-pre-wedding-bridal-celebration-comes-about-right-here/
+- skipped: /post/the-actual-pre-wedding-bridal-party-transpires-at-this-point-2/
+- skipped: /post/your-pre-wedding-bridal-special-event-happens-here/
+- skipped: /post/the-actual-pre-wedding-bridal-gathering-transpires-at-this-point/
+- skipped: /post/the-pre-wedding-bridal-soiree-happens-here/
+- skipped: /post/your-pre-wedding-bridal-party-takes-place-here/
+- skipped: /post/your-hen-celebration-comes-about-at-this-point/
+- skipped: /post/your-pre-wedding-bridal-gathering-transpires-right-here/
+- skipped: /post/your-pre-wedding-bridal-bash-comes-about-right-here/
+- skipped: /post/the-actual-hen-party-takes-place-here/
+- skipped: /post/the-pre-wedding-bridal-bash-happens-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-soiree-happens-right-here-2/
+- skipped: /post/the-actual-pre-wedding-bridal-special-event-comes-about-here/
+- skipped: /post/your-hen-occasion-takes-place-right-here-2/
+- skipped: /onlinebooking/paul-mcconnell-stag-party/
+- skipped: /post/the-actual-hen-occasion-transpires-right-here/
+- skipped: /post/your-hen-celebration-transpires-at-this-point-2/
+- skipped: /post/your-hen-celebration-transpires-at-this-point/
+- skipped: /post/the-hen-special-event-transpires-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-bash-comes-about-at-this-point/
+- skipped: /post/the-actual-hen-soiree-transpires-right-here/
+- skipped: /post/the-pre-wedding-bridal-occasion-happens-here/
+- skipped: /post/your-hen-occasion-takes-place-right-here/
+- skipped: /post/your-hen-party-takes-place-here/
+- skipped: /post/your-pre-wedding-bridal-bash-happens-here/
+- skipped: /post/your-pre-wedding-bridal-special-event-transpires-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-soiree-takes-place-right-here/
+- skipped: /post/your-pre-wedding-bridal-bash-comes-about-at-this-point/
+- skipped: /post/your-pre-wedding-bridal-gathering-comes-about-at-this-point/
+- skipped: /post/the-actual-hen-celebration-happens-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-occasion-comes-about-right-here/
+- skipped: /post/the-hen-celebration-comes-about-right-here/
+- skipped: /post/the-pre-wedding-bridal-party-takes-place-right-here/
+- skipped: /post/the-pre-wedding-bridal-occasion-happens-right-here/
+- skipped: /post/the-pre-wedding-bridal-special-event-transpires-at-this-point/
+- skipped: /post/the-pre-wedding-bridal-bash-transpires-right-here/
+- skipped: /post/your-pre-wedding-bridal-occasion-transpires-right-here/
+- skipped: /post/the-actual-pre-wedding-bridal-occasion-comes-about-at-this-point/
+- skipped: /post/the-pre-wedding-bridal-bash-transpires-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-party-transpires-at-this-point/
+- skipped: /post/the-hen-occasion-comes-about-right-here/
+- skipped: /post/your-hen-occasion-transpires-right-here/
+- skipped: /post/the-actual-pre-wedding-bridal-soiree-transpires-here/
+- skipped: /post/your-pre-wedding-bridal-soiree-takes-place-at-this-point/
+- skipped: /post/the-actual-hen-party-comes-about-here/
+- skipped: /post/your-hen-soiree-transpires-here/
+- skipped: /post/the-actual-pre-wedding-bridal-special-event-takes-place-here/
+- skipped: /post/the-actual-hen-soiree-comes-about-here/
+- skipped: /post/your-pre-wedding-bridal-party-comes-about-at-this-point/
+- skipped: /post/the-pre-wedding-bridal-occasion-takes-place-here/
+- skipped: /post/the-pre-wedding-bridal-special-event-happens-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-occasion-happens-right-here/
+- skipped: /post/your-pre-wedding-bridal-special-event-happenshere/
+- skipped: /post/your-hen-gathering-transpires-here/
+- skipped: /post/your-hen-bash-happens-at-this-point/
+- skipped: /post/your-pre-wedding-bridal-party-happens-right-here/
+- skipped: /post/your-pre-wedding-bridal-celebration-comes-about-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-bash-transpires-right-here/
+- skipped: /post/the-actual-hen-bash-transpires-here/
+- skipped: /post/your-pre-wedding-bridal-bash-transpires-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-celebration-comes-about-at-this-point/
+- skipped: /post/the-actual-pre-wedding-bridal-soiree-happens-right-here/
+- skipped: /post/hpvenue001/
+- skipped: /onlinebooking/owen-robinson-stag/
+- skipped: /onlinebooking/tadhg-odonovan-stag-party/
+- skipped: /onlinebooking/james-king-stag/
+- skipped: /onlinebooking/colm-kilty-stag-party/
+- skipped: /post/stag-builder-2-2/
+- skipped: /post/testimonials/
+- skipped: /onlinebooking/david-fitzgerald/
+- skipped: /post/enquire-now/
+- skipped: /onlinebooking/michael-galvin/
+- skipped: /onlinebooking/barry-leonard/
+- skipped: /post/advertiseing-payment/
+- skipped: /post/customer-care/
+- skipped: /post/testcontactform/
