@@ -15,14 +15,15 @@
     ];
 @endphp
 
-{{-- Hero --}}
-<section class="relative overflow-hidden bg-brand-navy text-white" aria-label="Find the best value stag party">
+{{-- Hero: same treatment as "Why Stagit": dark navy, subdued photo, gold and blue glows --}}
+<section class="relative isolate overflow-hidden bg-brand-navy-dark text-white" aria-label="Find the best value stag party">
     @if($stemPath('hero'))
-        <x-picture :path="$stemPath('hero')" alt="" sizes="100vw" :priority="true" class="absolute inset-0 h-full w-full object-cover"/>
+        <x-picture :path="$stemPath('hero')" alt="" sizes="100vw" :priority="true" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-40 [filter:saturate(.85)]"/>
     @else
-        <img src="{{ asset('images/stagit/men-beer-bg-min.webp') }}" alt="" width="2560" height="600" class="absolute inset-0 h-full w-full object-cover opacity-50" fetchpriority="high">
+        <img src="{{ asset('images/stagit/men-beer-bg-min.webp') }}" alt="" width="2560" height="600" class="absolute inset-0 -z-20 h-full w-full object-cover opacity-40" fetchpriority="high">
     @endif
-    <div class="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,28,41,.9)_0%,rgba(18,28,41,.7)_38%,rgba(18,28,41,.25)_70%,rgba(18,28,41,.15)_100%)]"></div>
+    <div class="absolute inset-0 -z-10 bg-[radial-gradient(55%_60%_at_88%_8%,rgba(255,210,3,.2),transparent_60%),radial-gradient(50%_55%_at_0%_100%,rgba(32,162,238,.28),transparent_60%),linear-gradient(180deg,rgba(18,28,41,.86),rgba(18,28,41,.95))]" aria-hidden="true"></div>
+    <div class="absolute inset-x-0 bottom-0 -z-10 h-24 bg-gradient-to-t from-brand-navy-dark to-transparent" aria-hidden="true"></div>
     <div class="relative mx-auto grid max-w-[1170px] items-center gap-10 px-4 py-12 lg:grid-cols-[1.1fr_1fr] lg:py-20">
         <div>
             <p class="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-semibold uppercase tracking-[.14em]"><span class="size-1.5 rounded-full bg-brand-gold"></span>Ireland’s leading stag company</p>
