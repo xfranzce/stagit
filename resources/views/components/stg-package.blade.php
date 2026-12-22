@@ -15,7 +15,6 @@
     $list = collect($package->inclusions ?? [])->take($compact ? 8 : 12);
 @endphp
 <article class="stg-pkg relative">
-    @if($package->best_seller)<span class="stg-ribbon">BEST SELLER</span>@endif
     @if($compact)
         <div class="stg-pkg-prices two">@foreach($cells as [$p, $_])<div><b>&euro;{{ number_format((float) $p) }}</b></div>@endforeach</div>
     @elseif($grid->isNotEmpty())
@@ -25,6 +24,7 @@
             @endforeach
         </div>
     @endif
+    @if($package->best_seller)<img src="{{ asset('images/stagit/seal-icon.png') }}" alt="Best Seller" width="136" height="130" class="absolute left-1/2 z-10 h-auto w-[136px] -translate-x-1/2" style="top:-34px">@endif
     <a href="{{ $package->url() }}" class="block aspect-[3/2] overflow-hidden bg-brand-mist" tabindex="-1" aria-hidden="true">
         @if($path)<x-picture :path="$path" :alt="$package->title" sizes="(min-width: 1024px) 24rem, (min-width: 640px) 45vw, 92vw" class="h-full w-full object-cover"/>@endif
     </a>

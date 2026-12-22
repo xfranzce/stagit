@@ -359,9 +359,15 @@ class SourceAudit extends Command
                     $items[] = trim(preg_replace('/\s+/u', ' ', $item->textContent));
                 }
                 $items !== array_values($pkg->inclusions ?? []) && $problems[] = 'tick list differs';
-                if (! $pkg->og_image) {
-                    $srcImg = $x->query(".//div[contains(@class,'pimage')]//img[not(contains(@src,'best'))]", $li)->item(0);
-                    $srcImg && $problems[] = 'photo missing';
+                $srcImg = $x->query(".//div[contains(@class,'pimage')]//img[not(contains(@class,'best-seller')) and not(contains(@src,'seal-icon'))]", $li)->item(0);
+                if ($srcImg) {
+                    $want = $srcImg->getAttribute('src') ?: $srcImg->getAttribute('data-src');
+                    $have = $pkg->og_image ? (\App\Models\Media::where('path', $pkg->og_image)->value('original_name') ?? '') : '';
+                    $stem = fn (string $u) => preg_replace('~-(\d+x\d+|scaled)(\.[a-z]+)$~i', '$2', basename(parse_url($u, PHP_URL_PATH) ?? ''));
+                    if ($want && $stem($want) !== $stem($have)) {
+                        $broken = is_file($f = storage_path('app/source-cache/broken-images.json')) ? array_flip(json_decode(File::get($f), true) ?: []) : [];
+                        isset($broken[preg_replace('~^http://~', 'https://', $want)]) || $problems[] = 'photo differs ('.$stem($want).' vs '.($stem($have) ?: 'none').')';
+                    }
                 }
                 $problems && $diffs[] = "- {$slug} / {$title}: ".implode('; ', $problems);
             }

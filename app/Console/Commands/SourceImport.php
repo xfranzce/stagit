@@ -524,7 +524,7 @@ class SourceImport extends Command
         foreach ($x->query(".//div[contains(@class,'psummary')]/ul/li", $li) as $item) {
             $inclusions[] = $this->text($item);
         }
-        $img = $this->one($x, ".//div[contains(@class,'pimage')]//img[not(ancestor::*[contains(@class,'best-seller')]) and not(contains(@src,'best'))]", $li);
+        $img = $this->one($x, ".//div[contains(@class,'pimage')]//img[not(contains(@class,'best-seller')) and not(ancestor::*[contains(@class,'best-seller')]) and not(contains(@src,'seal-icon')) and not(contains(@src,'best'))]", $li);
         $best = (bool) preg_match('~best[-_ ]?seller~i', $li->ownerDocument->saveHTML($li));
         $link = null;
         foreach ($x->query('.//a', $li) as $a) {
