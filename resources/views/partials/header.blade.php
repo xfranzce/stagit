@@ -23,7 +23,7 @@
         ['Stag Party Ideas', url('/stag-party-ideas-guide'), 'Inspiration for your stag weekend', 'sparkle', null],
         ['How to Book', url('/how-to-book'), 'From enquiry to booking, step by step', 'calendar', null],
         ['Why Book With Us', url('/why-book-with-us'), 'What you get when you book with Stagit', 'shield', null],
-        ['Blog', route('blog.index'), 'Latest news, tips and guides', 'book', $mega ? \App\Models\Post::published()->whereNotNull('image')->value('image') : null],
+        ['Blog', route('blog.index'), 'Latest news, tips and guides', 'book', null],
     ];
     $contact = [
         ['Enquiry Form', route('contact'), 'Ask us a question or request a quote', 'chat'],
