@@ -30,12 +30,14 @@
     </a>
     <h3 class="stg-pkg-name !text-[1rem] !font-normal" title="{{ $package->title }}"><a href="{{ $package->url() }}">{{ $package->title }}</a></h3>
     <ul class="stg-pkg-list">@foreach($list as $i)<li>{{ $i }}</li>@endforeach</ul>
-    @if($compact)
-        <button type="button" class="stg-pkg-btn y" data-title="Get an instant quote" data-subtitle="{{ $package->title }}"
-                @click="$store.modal.show({form:'package_quote', packageId: {{ $package->id }}, ...$el.dataset})">Get Instant Quote</button>
-    @else
-        <button type="button" class="stg-pkg-btn y" data-title="Enquire now" data-subtitle="{{ $package->title }}"
-                @click="$store.modal.show({form:'package_quote', packageId: {{ $package->id }}, ...$el.dataset})">Enquire now</button>
-        <a href="{{ $infoUrl }}" class="stg-pkg-btn t w-1/2">Activity info</a>
-    @endif
+    <div class="stg-pkg-actions">
+        @if($compact)
+            <button type="button" class="stg-pkg-btn y" data-title="Get an instant quote" data-subtitle="{{ $package->title }}"
+                    @click="$store.modal.show({form:'package_quote', packageId: {{ $package->id }}, ...$el.dataset})">Get Instant Quote</button>
+        @else
+            <button type="button" class="stg-pkg-btn y" data-title="Enquire now" data-subtitle="{{ $package->title }}"
+                    @click="$store.modal.show({form:'package_quote', packageId: {{ $package->id }}, ...$el.dataset})">Enquire now</button>
+            <a href="{{ $infoUrl }}" class="stg-pkg-btn t" aria-label="Activity info: {{ $package->title }}">Activity info</a>
+        @endif
+    </div>
 </article>

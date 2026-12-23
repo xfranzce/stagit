@@ -233,7 +233,7 @@ class GhlIntegrationTest extends TestCase
 
         $this->postJson('/enquiry', [
             'form_id' => 'contact', 'form_name' => 'contact', 'first_name' => 'A', 'last_name' => 'B', 'email' => 'a@example.com',
-            'phone_country' => 'US', 'phone' => '5551234567', 'consent' => '1', 'g-recaptcha-response' => 't',
+            'phone_country' => 'US', 'phone' => '5551234567', 'travel_date' => now()->addMonths(6)->format('Y-m-d'), 'consent' => '1', 'g-recaptcha-response' => 't',
         ])->assertOk()->assertJson(['ok' => true]);
 
         $e = Enquiry::sole();

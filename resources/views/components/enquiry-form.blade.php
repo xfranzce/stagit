@@ -70,7 +70,7 @@
     @endif
 
     <div class="space-y-4">
-        <x-form-field name="travel_date" type="date" :min="now()->format('Y-m-d')" label="Preferred travel date (approx.)" :form-id="$formId" :hide-label="$compact" :bag="$bag"/>
+        <x-form-field name="travel_date" type="date" :min="now()->format('Y-m-d')" label="Preferred travel date (approx.)" :form-id="$formId" :hide-label="$compact" :bag="$bag" required/>
     </div>
     @if($compact)
         <div x-data="{ more: {{ $modal ? 'window.innerWidth >= 640' : 'false' }} }">

@@ -387,9 +387,11 @@ input[type="date"] { cursor: pointer; }
     .stg-pkg-list { border-inline: 2px solid #38c8be; padding: 1rem; flex: 1; }
     .stg-pkg-list li { position: relative; list-style: none; padding-left: 1.6rem; margin-bottom: .3rem; font-size: .8rem; line-height: 1.6; letter-spacing: .02em; }
     .stg-pkg-list li::before { content: ''; position: absolute; left: 0; top: .45rem; width: .8rem; height: .45rem; border-left: 2px solid #38c8be; border-bottom: 2px solid #38c8be; transform: rotate(-45deg); }
-    .stg-pkg-btn { display: block; width: 100%; text-align: center; text-transform: uppercase; font-size: 1rem; padding: .7rem .3rem; letter-spacing: .05em; }
-    .stg-pkg-btn.y { background: #ffd203; color: #25364c; } .stg-pkg-btn.y:hover { background: #38c8be; color: #fff; }
-    .stg-pkg-btn.t { background: #38c8be; color: #fff; } .stg-pkg-btn.t:hover { background: #ffd203; color: #25364c; }
+    .stg-pkg-actions { display: flex; flex-direction: column; gap: .6rem; padding: .25rem 1rem 1rem; border: 2px solid #38c8be; border-top: 0; }
+    .stg-pkg-btn { display: block; width: 100%; text-align: center; text-transform: uppercase; font-size: .95rem; font-weight: 700; padding: .75rem .5rem; letter-spacing: .06em; border: 2px solid transparent; border-radius: .375rem; cursor: pointer; transition: background-color .15s, color .15s, border-color .15s; }
+    .stg-pkg-btn:focus-visible { outline: 3px solid #25364c; outline-offset: 2px; }
+    .stg-pkg-btn.y { background: #ffd203; color: #25364c; } .stg-pkg-btn.y:hover { background: #f0c200; }
+    .stg-pkg-btn.t { background: #fff; color: #0a6b64; border-color: #38c8be; font-weight: 600; } .stg-pkg-btn.t:hover { background: #38c8be; color: #fff; }
     .stg-ribbon { position: absolute; top: -.6rem; left: 50%; transform: translateX(-50%); background: #20a2ee; color: #fff; font-size: .6rem; font-weight: 700; letter-spacing: .08em; padding: .25rem .9rem; border: 2px solid #fff; border-radius: 9999px; z-index: 2; box-shadow: 0 2px 6px rgb(0 0 0 / .3); }
 
     /* Sidebar boxes */

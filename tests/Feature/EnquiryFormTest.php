@@ -64,14 +64,14 @@ class EnquiryFormTest extends TestCase
         $this->assertNotNull($e->sheet_error);
     }
 
-    public function test_travel_date_must_be_a_real_date_that_is_not_in_the_past(): void
+    public function test_travel_date_is_required_and_must_be_a_real_date_that_is_not_in_the_past(): void
     {
         $this->captcha(true);
 
         $this->postJson('/enquiry', $this->payload(['travel_date' => 'September 2027']))->assertStatus(422)->assertJsonValidationErrors('travel_date');
         $this->postJson('/enquiry', $this->payload(['travel_date' => now()->subDays(10)->format('Y-m-d')]))->assertStatus(422)->assertJsonValidationErrors('travel_date');
-        $this->postJson('/enquiry', $this->payload(['travel_date' => null]))->assertSuccessful();
-        $this->assertSame(1, Enquiry::count());
+        $this->postJson('/enquiry', $this->payload(['travel_date' => null]))->assertStatus(422)->assertJsonValidationErrors('travel_date');
+        $this->assertSame(0, Enquiry::count());
     }
 
     public function test_the_travel_date_field_is_a_date_picker_that_blocks_past_days(): void
