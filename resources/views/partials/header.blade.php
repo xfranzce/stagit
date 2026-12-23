@@ -6,13 +6,16 @@
         'world-wide' => ['Top 5 World Wide', ['benidorm', 'barcelona', 'prague', 'riga', 'budapest']],
         'uk' => ['Top 5 UK', ['birmingham', 'bristol', 'edinburgh', 'liverpool', 'newcastle']],
     ];
-    $dest = \App\Models\Destination::where('is_active', true)->pluck('name', 'slug');
+    $mega = trim($__env->yieldContent('mega_menu')) === '1';   // photo mega menu: only on pages that ask for it (/home-new)
+    $destModels = \App\Models\Destination::where('is_active', true)->get()->keyBy('slug');
+    $dest = $destModels->pluck('name', 'slug');
+    $styles = $mega ? \App\Models\TravelStyle::active()->get()->take(8) : collect();
     $types = \App\Models\TourType::active()->get()->keyBy('slug');
     $packages = [];
     foreach ($tops as $slug => [$label, $places]) {
         $items = [];
         foreach ($places as $d) {
-            if (isset($dest[$d])) { $items[] = [$dest[$d], route('destinations.show', $d)]; }
+            if (isset($dest[$d])) { $items[] = [$dest[$d], route('destinations.show', $d), $destModels[$d]->image ?? null]; }
         }
         $packages[] = [$label, isset($types[$slug]) ? route('tours.show', $slug) : '#', $items, 'View all'];
     }
@@ -35,6 +38,35 @@
 
         <nav aria-label="Main" class="stg-nav hidden items-center lg:-mr-4 lg:flex lg:pb-3">
             <a href="{{ url('/') }}">Home</a>
+            @if($mega)
+            <div @mouseenter="open = 'p'" @mouseleave="open = null">
+                <button type="button" :aria-expanded="open === 'p'" aria-haspopup="true" @click="open = open === 'p' ? null : 'p'" @focusin="open = 'p'">Packages <span class="caret"></span></button>
+                <div x-cloak x-show="open === 'p'" x-transition.opacity.duration.150ms class="stg-mega absolute inset-x-0 top-full z-50">
+                    <div class="mx-auto grid max-w-[1170px] gap-6 px-4 py-6 lg:grid-cols-[repeat(3,minmax(0,1fr))_15rem]">
+                        @foreach($packages as [$label, $href, $items, $all])
+                            <div>
+                                <a href="{{ $href }}" class="stg-mega-head">{{ $label }}</a>
+                                <ul class="mt-2 space-y-1">
+                                    @foreach($items as [$n, $u, $img])
+                                        <li><a href="{{ $u }}" class="stg-mega-item">
+                                            <span class="stg-mega-thumb">@if($img)<x-picture :path="$img" :alt="''" sizes="56px" class="h-full w-full object-cover"/>@endif</span>
+                                            <span>{{ $n }}</span></a></li>
+                                    @endforeach
+                                </ul>
+                                <a href="{{ $href }}" class="stg-mega-all">{{ $all }} &rarr;</a>
+                            </div>
+                        @endforeach
+                        <div class="stg-mega-side">
+                            <a href="{{ route('travel-styles.index') }}" class="stg-mega-head">Browse by activity</a>
+                            <ul class="mt-2 grid grid-cols-1 gap-y-0.5">
+                                @foreach($styles as $st)<li><a href="{{ route('travel-styles.show', $st->slug) }}" class="stg-mega-link">{{ $st->name }}</a></li>@endforeach
+                            </ul>
+                            <button type="button" class="btn btn-primary mt-4 w-full" @click="open = null; $store.modal.show()">Get a free quote</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @else
             <div class="relative" @mouseenter="open = 'p'" @mouseleave="open = null">
                 <button type="button"  :aria-expanded="open === 'p'" @click="open = open === 'p' ? null : 'p'">Packages <span class="caret"></span></button>
                 <div x-cloak x-show="open === 'p'" class="stg-drop absolute left-0 top-full z-50 grid w-[34rem] grid-cols-3 gap-2 p-3">
@@ -47,6 +79,7 @@
                     @endforeach
                 </div>
             </div>
+            @endif
             <div class="relative" @mouseenter="open = 'a'" @mouseleave="open = null">
                 <button type="button" class="" :aria-expanded="open === 'a'" @click="open = open === 'a' ? null : 'a'">About Us <span class="caret"></span></button>
                 <div x-cloak x-show="open === 'a'" class="stg-drop absolute left-0 top-full z-50 min-w-[13rem] py-2">

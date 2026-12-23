@@ -3,6 +3,7 @@
 {{-- UNLISTED redesign of the home page (/home-new, noindex). Same business facts as the home page (nothing invented: 16 years, 18,900 guests a year,
      Newstalk, reviews and posts are the source's); modern layout: big hero with the quiz in a card, stat strip, photo destination cards,
      how it works, popular packages, why Stagit, reviews, news, final call to action. The exact copy of stagit.ie stays on "/". --}}
+@section('mega_menu', '1')
 @section('content')
 @php
     $img = require database_path('seeders/data/home-new-images.php');
