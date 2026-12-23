@@ -31,6 +31,21 @@
         ['Advertise', url('/advertise'), 'Promote your business with Stagit', 'tag'],
     ];
     $dirs = \App\Models\Page::where('slug', 'like', '%-directory')->orderBy('slug')->get(['slug', 'title']);
+    // Directory thumbnails (mega menu only): the destination photo, else the cover of a package in that place, else a stag photo.
+    $dirThumbs = [];
+    if ($mega) {
+        $pkgs = \Illuminate\Support\Facades\Cache::remember('menu.dir-package-photos', 3600, fn () => \App\Models\Package::published()->with('images')->get()->map(fn ($p) => [mb_strtolower($p->title), $p->coverPath()])->filter(fn ($r) => $r[1])->values()->all());
+        foreach ($dirs as $d) {
+            $ds = preg_replace('/-directory$/', '', $d->slug);
+            $label = str_replace([' On ', 'Uk'], [' on ', 'UK'], ucwords(str_replace('-', ' ', $ds)));
+            $path = $destModels[$ds]->image ?? null;
+            if (! $path && ! in_array($ds, ['stag', 'uk', 'world-wide'], true)) {
+                $needle = mb_strtolower(str_replace('-', ' ', $ds));
+                foreach ($pkgs as [$t, $img]) { if (str_contains($t, $needle)) { $path = $img; break; } }
+            }
+            $dirThumbs[$d->slug] = [$label, $path];
+        }
+    }
     $logo = \App\Models\Media::forPath($site['logo'] ?? null);
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/stagit/logo-min.png');
 @endphp
@@ -120,7 +135,7 @@
                                 <a href="{{ url('/directories') }}" class="stg-mega-head flex-1">Stag party directory</a>
                             </div>
                             <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-0.5 sm:grid-cols-3 lg:grid-cols-5">
-                                @foreach($dirs as $d)@php($ds = preg_replace('/-directory$/', '', $d->slug))<li><a href="{{ url('/'.$d->slug) }}" class="stg-mega-item !px-1 !py-1"><span class="stg-mega-thumb !h-8 !w-11 {{ ($destModels[$ds]->image ?? null) ? '' : 'ico' }}">@if($destModels[$ds]->image ?? null)<x-picture :path="$destModels[$ds]->image" :alt="''" sizes="44px" class="h-full w-full object-cover"/>@else<x-icon name="pin" class="size-4"/>@endif</span><span>{{ ucwords(str_replace('-', ' ', $ds)) }}</span></a></li>@endforeach
+                                @foreach($dirs as $d)@php([$dl, $dp] = $dirThumbs[$d->slug])<li><a href="{{ url('/'.$d->slug) }}" class="stg-mega-item stg-mega-dir"><span class="stg-mega-thumb">@if($dp)<x-picture :path="$dp" :alt="''" sizes="72px" class="h-full w-full object-cover"/>@else<img src="{{ asset('images/stagit/stag-party-ireland-400x250.jpg') }}" alt="" width="72" height="45" loading="lazy" class="h-full w-full object-cover">@endif</span><span>{{ $dl }}</span></a></li>@endforeach
                             </ul>
                             <a href="{{ url('/directories') }}" class="stg-mega-all !px-0">All directories &rarr;</a>
                         </div>

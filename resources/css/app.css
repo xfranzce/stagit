@@ -357,6 +357,8 @@ input[type="date"] { cursor: pointer; }
     .stg-nav .stg-mega-card .stg-mega-thumb { width: 3.5rem; height: 2.75rem; }
     .stg-nav .stg-mega-txt b { display: block; font-size: 15px; font-weight: 800; }
     .stg-nav .stg-mega-txt span { display: block; margin-top: .15rem; font-size: 13px; font-weight: 400; color: #4a5b6e; }
+    .stg-nav .stg-mega-dir { gap: .75rem; padding: .3rem .4rem; }
+    .stg-nav .stg-mega-dir .stg-mega-thumb { width: 4.25rem; height: 2.75rem; box-shadow: 0 1px 3px rgb(0 0 0 / .25); }
     .stg-nav .stg-mega-thumb.ico { display: grid; place-items: center; background: #1b2a3d; color: #ffd203; }
     .stg-nav .stg-mega-card:hover, .stg-nav .stg-mega-card:focus-visible { background: #f3fafe; border-color: #20a2ee; color: #0a77b8; }
     .stg-nav .stg-mega .btn { color: #25364c; padding: .75rem 1rem; font-size: 15px; font-weight: 700; line-height: 1.2; }
