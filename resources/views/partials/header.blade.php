@@ -45,6 +45,13 @@
             }
             $dirThumbs[$d->slug] = [$label, $path];
         }
+        // places with no photo of their own each get a different unused package photo, so no thumbnail repeats
+        $used = collect($dirThumbs)->pluck(1)->filter()->all();
+        $pool = collect($pkgs)->pluck(1)->unique()->reject(fn ($i) => in_array($i, $used, true))->values();
+        $n = 0;
+        foreach ($dirThumbs as $slug => [$label, $path]) {
+            if (! $path && $pool->isNotEmpty()) { $dirThumbs[$slug] = [$label, $pool[$n++ % $pool->count()]]; }
+        }
     }
     $logo = \App\Models\Media::forPath($site['logo'] ?? null);
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/stagit/logo-min.png');
