@@ -353,6 +353,10 @@ input[type="date"] { cursor: pointer; }
     .stg-nav .stg-mega-side { padding: 1rem; border-radius: .75rem; background: #f3fafe; align-self: start; }
     .stg-nav .stg-mega-link { display: block; padding: .2rem 0; color: #1b2a3d; font-size: 14px; font-weight: 600; line-height: 1.3; }
     .stg-nav .stg-mega-link:hover { color: #20a2ee; }
+    .stg-nav .stg-mega-card { display: block; padding: .8rem 1rem; border: 1px solid #e3eef5; border-radius: .6rem; color: #1b2a3d; line-height: 1.3; }
+    .stg-nav .stg-mega-card b { display: block; font-size: 15px; font-weight: 800; }
+    .stg-nav .stg-mega-card span { display: block; margin-top: .15rem; font-size: 13px; font-weight: 400; color: #4a5b6e; }
+    .stg-nav .stg-mega-card:hover, .stg-nav .stg-mega-card:focus-visible { background: #f3fafe; border-color: #20a2ee; color: #0a77b8; }
     .stg-nav .stg-mega .btn { color: #25364c; padding: .75rem 1rem; font-size: 15px; font-weight: 700; line-height: 1.2; }
     .stg-nav .stg-mega .btn:hover { color: #25364c; }
 

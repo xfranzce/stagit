@@ -20,12 +20,16 @@
         $packages[] = [$label, isset($types[$slug]) ? route('tours.show', $slug) : '#', $items, 'View all'];
     }
     $about = [
-        ['Stag Party Ideas', url('/stag-party-ideas-guide')],
-        ['How to Book', url('/how-to-book')],
-        ['Why Book With Us', url('/why-book-with-us')],
-        ['Blog', route('blog.index')],
+        ['Stag Party Ideas', url('/stag-party-ideas-guide'), 'Inspiration for your stag weekend'],
+        ['How to Book', url('/how-to-book'), 'From enquiry to booking, step by step'],
+        ['Why Book With Us', url('/why-book-with-us'), 'What you get when you book with Stagit'],
+        ['Blog', route('blog.index'), 'Latest news, tips and guides'],
     ];
-    $contact = [['Advertise', url('/advertise')], ['Enquiry Form', route('contact')], ['Booking Form', 'https://my-stagit.ie/booking-form?type=stag']];
+    $contact = [
+        ['Enquiry Form', route('contact'), 'Ask us a question or request a quote'],
+        ['Booking Form', 'https://my-stagit.ie/booking-form?type=stag', 'Ready to book? Start here'],
+        ['Advertise', url('/advertise'), 'Promote your business with Stagit'],
+    ];
     $dirs = \App\Models\Page::where('slug', 'like', '%-directory')->orderBy('slug')->get(['slug', 'title']);
     $logo = \App\Models\Media::forPath($site['logo'] ?? null);
     $logoSrc = $logo ? $logo->url(min(480, max($logo->widths))) : asset('images/stagit/logo-min.png');
@@ -80,12 +84,52 @@
                 </div>
             </div>
             @endif
+            @if($mega)
+            <div @mouseenter="open = 'a'" @mouseleave="open = null">
+                <button type="button" :aria-expanded="open === 'a'" aria-haspopup="true" @click="open = open === 'a' ? null : 'a'" @focusin="open = 'a'">About Us <span class="caret"></span></button>
+                <div x-cloak x-show="open === 'a'" x-transition.opacity.duration.150ms class="stg-mega absolute inset-x-0 top-full z-50">
+                    <div class="mx-auto grid max-w-[1170px] gap-6 px-4 py-6 lg:grid-cols-[1fr_15rem]">
+                        <ul class="grid gap-2 sm:grid-cols-2">
+                            @foreach($about as [$n, $u, $d])
+                                <li><a href="{{ $u }}" class="stg-mega-card"><b>{{ $n }}</b><span>{{ $d }}</span></a></li>
+                            @endforeach
+                        </ul>
+                        <div class="stg-mega-side">
+                            <span class="stg-mega-head">Plan your stag</span>
+                            <p class="mt-2 text-sm leading-snug text-[#1b2a3d]">Tell us what you have in mind and we will send you a quote.</p>
+                            <button type="button" class="btn btn-primary mt-4 w-full" @click="open = null; $store.modal.show()">Get a free quote</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            @else
             <div class="relative" @mouseenter="open = 'a'" @mouseleave="open = null">
                 <button type="button" class="" :aria-expanded="open === 'a'" @click="open = open === 'a' ? null : 'a'">About Us <span class="caret"></span></button>
                 <div x-cloak x-show="open === 'a'" class="stg-drop absolute left-0 top-full z-50 min-w-[13rem] py-2">
-                    @foreach($about as [$n, $u])<a href="{{ $u }}">{{ $n }}</a>@endforeach
+                    @foreach($about as [$n, $u, $_d])<a href="{{ $u }}">{{ $n }}</a>@endforeach
                 </div>
             </div>
+            @endif
+            @if($mega)
+            @if($dirs->isNotEmpty())
+                <div @mouseenter="open = 'd'" @mouseleave="open = null">
+                    <button type="button" :aria-expanded="open === 'd'" aria-haspopup="true" @click="open = open === 'd' ? null : 'd'" @focusin="open = 'd'">Directory <span class="caret"></span></button>
+                    <div x-cloak x-show="open === 'd'" x-transition.opacity.duration.150ms class="stg-mega absolute inset-x-0 top-full z-50">
+                        <div class="mx-auto max-w-[1170px] px-4 py-6">
+                            <div class="flex items-end justify-between gap-4">
+                                <a href="{{ url('/directories') }}" class="stg-mega-head flex-1">Stag party directory</a>
+                            </div>
+                            <ul class="mt-3 grid grid-cols-2 gap-x-6 gap-y-0.5 sm:grid-cols-3 lg:grid-cols-5">
+                                @foreach($dirs as $d)<li><a href="{{ url('/'.$d->slug) }}" class="stg-mega-link">{{ ucwords(str_replace('-', ' ', preg_replace('/-directory$/', '', $d->slug))) }}</a></li>@endforeach
+                            </ul>
+                            <a href="{{ url('/directories') }}" class="stg-mega-all !px-0">All directories &rarr;</a>
+                        </div>
+                    </div>
+                </div>
+            @else
+                <a href="{{ url('/directories') }}">Directory</a>
+            @endif
+            @else
             @if($dirs->isNotEmpty())
                 <div class="relative" @mouseenter="open = 'd'" @mouseleave="open = null">
                     <button type="button" class="" :aria-expanded="open === 'd'" @click="open = open === 'd' ? null : 'd'">Directory <span class="caret"></span></button>
@@ -96,13 +140,29 @@
             @else
                 <a href="{{ url('/directories') }}">Directory</a>
             @endif
+            @endif
             <a href="https://my-stagit.ie" rel="noopener">Login &amp; Pay</a>
+            @if($mega)
+            <div @mouseenter="open = 'c'" @mouseleave="open = null">
+                <button type="button" :aria-expanded="open === 'c'" aria-haspopup="true" @click="open = open === 'c' ? null : 'c'" @focusin="open = 'c'">Contact Us <span class="caret"></span></button>
+                <div x-cloak x-show="open === 'c'" x-transition.opacity.duration.150ms class="stg-mega absolute inset-x-0 top-full z-50">
+                    <div class="mx-auto max-w-[1170px] px-4 py-6">
+                        <ul class="grid gap-2 sm:grid-cols-3">
+                            @foreach($contact as [$n, $u, $d])
+                                <li><a href="{{ $u }}" class="stg-mega-card"><b>{{ $n }}</b><span>{{ $d }}</span></a></li>
+                            @endforeach
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            @else
             <div class="relative" @mouseenter="open = 'c'" @mouseleave="open = null">
                 <button type="button" class="" :aria-expanded="open === 'c'" @click="open = open === 'c' ? null : 'c'">Contact Us <span class="caret"></span></button>
                 <div x-cloak x-show="open === 'c'" class="stg-drop absolute right-0 top-full z-50 min-w-[12rem] py-2">
-                    @foreach($contact as [$n, $u])<a href="{{ $u }}">{{ $n }}</a>@endforeach
+                    @foreach($contact as [$n, $u, $_d])<a href="{{ $u }}">{{ $n }}</a>@endforeach
                 </div>
             </div>
+            @endif
         </nav>
 
         <button type="button" class="btn btn-primary btn-sm ml-auto lg:hidden" @click="$store.modal.show()">Enquire now</button>
@@ -117,10 +177,10 @@
             @foreach($packages as [$label, $href, $items, $all])
                 <li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $href }}">{{ $label }}</a></li>
             @endforeach
-            @foreach($about as [$n, $u])<li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $u }}">{{ $n }}</a></li>@endforeach
+            @foreach($about as [$n, $u, $_d])<li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $u }}">{{ $n }}</a></li>@endforeach
             <li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ url('/directories') }}">Directory</a></li>
             <li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="https://my-stagit.ie" rel="noopener">Login &amp; Pay</a></li>
-            @foreach($contact as [$n, $u])<li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $u }}">{{ $n }}</a></li>@endforeach
+            @foreach($contact as [$n, $u, $_d])<li><a class="block bg-[#25bdee] px-3 py-2.5 text-lg font-bold uppercase" href="{{ $u }}">{{ $n }}</a></li>@endforeach
             <li class="p-3"><button type="button" class="btn btn-primary w-full" @click="mobile = false; $store.modal.show()">Enquire now</button></li>
         </ul>
     </nav>

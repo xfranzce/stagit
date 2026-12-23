@@ -13,7 +13,7 @@ class MegaMenuTest extends TestCase
     {
         $this->seedContent();
 
-        $this->get('/home-new')->assertOk()->assertSee('stg-mega-head', false)->assertSee('Browse by activity');
-        $this->get('/')->assertOk()->assertDontSee('stg-mega-head', false)->assertDontSee('Browse by activity');
+        $this->get('/home-new')->assertOk()->assertSee('stg-mega-head', false)->assertSee('Browse by activity')->assertSee('class="stg-mega-card"', false);
+        $this->get('/')->assertOk()->assertDontSee('class="stg-mega-head', false)->assertDontSee('Browse by activity')->assertDontSee('class="stg-mega-card"', false);
     }
 }
